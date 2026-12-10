@@ -7,25 +7,25 @@ from pathlib import Path
 
 
 PROJECT_FILTERS = (
-    ('city', 'Город'),
-    ('style', 'Стиль'),
-    ('models', 'Модели'),
-    ('complex', 'Комплексные проекты'),
-    ('products', 'Изделия'),
-    ('object', 'Тип недвижимости'),
-    ('materials', 'Материалы'),
+    ('city', 'Город', 'Все города'),
+    ('style', 'Стиль', 'Все стили'),
+    ('models', 'Модели', 'Все модели'),
+    ('complex', 'Комплексные проекты', 'Все проекты'),
+    ('products', 'Изделия', 'Все изделия'),
+    ('object', 'Тип недвижимости', 'Все типы'),
+    ('materials', 'Материалы', 'Все материалы'),
 )
 
 
-def render_filter(projects, field, label):
+def render_filter(projects, field, label, all_label):
     values = sorted({value for project in projects for value in project[field].split('|') if value},
                     key=str.casefold)
     if not values:
         return ''
     options = '\n'.join(
-        f'<label class="project-filter-option"><input class="form-checkbox" type="checkbox" '
-        f'value="{escape(value)}"><span>{escape(value)}</span></label>'
-        for value in values
+        f'<label class="project-filter-option"><input type="radio" name="project-filter-{field}" '
+        f'value="{escape(value)}"{" checked" if not value else ""}><span>{escape(option)}</span></label>'
+        for value, option in [('', all_label), *((value, value) for value in values)]
     )
     return f'''<details class="project-filter" data-project-filter="{field}">
         <summary>{label}</summary>

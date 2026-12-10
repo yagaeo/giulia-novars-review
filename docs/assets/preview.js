@@ -210,9 +210,9 @@ if (catalogControls) {
   function refreshProjects() {
     const activeFilters = [];
     for (const filter of filters) {
-      const values = [...filter.querySelectorAll('input:checked')].map(input => input.value);
-      filter.toggleAttribute('data-selected', values.length > 0);
-      if (values.length) activeFilters.push([filter.dataset.projectFilter, values]);
+      const { value } = filter.querySelector('input:checked');
+      filter.toggleAttribute('data-selected', Boolean(value));
+      if (value) activeFilters.push([filter.dataset.projectFilter, value]);
     }
 
     const sort = catalogControls.querySelector('[name="project-sort"]:checked');
@@ -221,9 +221,9 @@ if (catalogControls) {
       : cards;
     let hasMatches = false;
     for (const card of ordered) {
-      card.hidden = !activeFilters.every(([field, values]) => {
+      card.hidden = !activeFilters.every(([field, value]) => {
         const projectValues = card.getAttribute('data-project-' + field).split('|');
-        return values.some(value => projectValues.includes(value));
+        return projectValues.includes(value);
       });
       if (!card.hidden) hasMatches = true;
       if (sort.value !== currentSort) row.append(card);
@@ -236,13 +236,13 @@ if (catalogControls) {
 
   catalogControls.addEventListener('change', event => {
     refreshProjects();
-    if (event.target.name === 'project-sort') {
+    if (!event.target.matches(':focus-visible')) {
       event.target.closest('details').querySelector('summary').focus();
       closeMenus();
     }
   });
   reset.addEventListener('click', () => {
-    for (const input of filterBar.querySelectorAll('[data-project-filter] input:checked')) input.checked = false;
+    for (const input of filterBar.querySelectorAll('[data-project-filter] input[value=""]')) input.checked = true;
     refreshProjects();
     menus[0]?.querySelector('summary').focus();
   });

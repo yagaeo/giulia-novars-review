@@ -58,7 +58,7 @@
   overflow-wrap: anywhere;
 }
 .project-filter-option + .project-filter-option { margin-top: 24px; }
-.project-filter-option input { flex: none; margin: 0; }
+.project-filter-option input { flex: none; margin: 0; accent-color: #1d1d1d; }
 .project-sort { margin-inline-start: auto; }
 .project-sort > summary { font-size: 12px; }
 .project-sort > summary::after {
