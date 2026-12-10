@@ -22,16 +22,12 @@
 }
 
 .project-catalog-controls .form-select { width: 100%; min-width: 0; }
-.project-filter-status {
+.project-filter-actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 16px;
+  justify-content: flex-end;
   padding-top: 8px;
   color: #58544f;
 }
-.project-filter-status p { margin: 0; }
 .project-reset { background: none; border: 0; padding: 4px 0; color: inherit; text-decoration: underline; cursor: pointer; }
 .project-card-copy { margin-top: 13px; }
 .project-card-copy p { margin: 0 0 5px; }

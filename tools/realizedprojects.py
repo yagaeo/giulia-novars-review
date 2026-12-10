@@ -99,8 +99,7 @@ def render_catalog(projects):
             <option value="date">Сначала новые</option>
         </select></label>
     </div>
-    <div class="project-filter-status">
-        <p data-project-count role="status">Найдено: {len(projects)} из {len(projects)}</p>
+    <div class="project-filter-actions">
         <button type="button" class="project-reset" data-project-reset>Сбросить фильтры</button>
     </div>
 </div>

@@ -162,7 +162,6 @@ if (catalogControls) {
   const cards = [...document.querySelectorAll('[data-project-order]')];
   const filters = [...catalogControls.querySelectorAll('[data-project-filter]')];
   const sort = catalogControls.querySelector('[data-project-sort]');
-  const total = catalogControls.querySelector('[data-project-count]');
   const empty = document.querySelector('[data-project-empty]');
   const row = cards[0].parentElement;
 
@@ -172,16 +171,15 @@ if (catalogControls) {
     const ordered = sort.value === 'date'
       ? [...cards].sort((first, second) => second.dataset.projectDate.localeCompare(first.dataset.projectDate))
       : cards;
-    let visible = 0;
+    let hasMatches = false;
     for (const card of ordered) {
       card.hidden = !filters.every(filter => !filter.value ||
         card.getAttribute('data-project-' + filter.dataset.projectFilter).split('|').includes(filter.value));
-      if (!card.hidden) visible += 1;
+      if (!card.hidden) hasMatches = true;
       if (sort.value !== currentSort) row.append(card);
     }
     currentSort = sort.value;
-    total.textContent = 'Найдено: ' + visible + ' из ' + cards.length;
-    empty.hidden = visible > 0;
+    empty.hidden = hasMatches;
   }
 
   catalogControls.addEventListener('change', refreshProjects);
