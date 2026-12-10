@@ -66,7 +66,9 @@
 }
 .project-filter-option input:checked + span { font-weight: 600; }
 .project-filter-option input:focus-visible + span { outline: 1px solid currentColor; outline-offset: 3px; }
-.project-filter-option:hover span { color: #666; }
+.project-filter-option:hover input:enabled + span { color: #666; }
+.project-filter-option:has(input:disabled) { cursor: default; }
+.project-filter-option input:disabled + span { color: #8a8a8a; }
 .project-sort { margin-inline-start: auto; }
 .project-sort > summary { font-size: 12px; }
 .project-sort > summary::after {

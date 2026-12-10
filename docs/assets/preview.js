@@ -167,6 +167,12 @@ if (catalogControls) {
   const reset = catalogControls.querySelector('[data-project-reset]');
   const empty = document.querySelector('[data-project-empty]');
   const row = cards[0].parentElement;
+  const projectValues = new Map(cards.map(card => [
+    card,
+    Object.fromEntries(filters.map(({ dataset: { projectFilter: field } }) => [
+      field, card.getAttribute('data-project-' + field).split('|'),
+    ])),
+  ]));
 
   let currentSort = 'popular';
 
@@ -215,16 +221,27 @@ if (catalogControls) {
       if (value) activeFilters.push([filter.dataset.projectFilter, value]);
     }
 
+    for (const filter of filters) {
+      const field = filter.dataset.projectFilter;
+      const otherFilters = activeFilters.filter(([activeField]) => activeField !== field);
+      const available = new Set();
+      for (const values of projectValues.values()) {
+        if (otherFilters.every(([key, value]) => values[key].includes(value))) {
+          for (const value of values[field]) available.add(value);
+        }
+      }
+      for (const input of filter.querySelectorAll('input')) {
+        input.disabled = Boolean(input.value) && !available.has(input.value);
+      }
+    }
+
     const sort = catalogControls.querySelector('[name="project-sort"]:checked');
     const ordered = sort.value === 'date'
       ? [...cards].sort((first, second) => second.dataset.projectDate.localeCompare(first.dataset.projectDate))
       : cards;
     let hasMatches = false;
     for (const card of ordered) {
-      card.hidden = !activeFilters.every(([field, value]) => {
-        const projectValues = card.getAttribute('data-project-' + field).split('|');
-        return projectValues.includes(value);
-      });
+      card.hidden = !activeFilters.every(([field, value]) => projectValues.get(card)[field].includes(value));
       if (!card.hidden) hasMatches = true;
       if (sort.value !== currentSort) row.append(card);
     }

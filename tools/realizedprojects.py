@@ -1,5 +1,6 @@
 """Render the review portfolio from the source facts and gallery inventory."""
 
+from collections import Counter
 import csv
 from html import escape
 import json
@@ -15,11 +16,15 @@ PROJECT_FILTERS = (
     ('object', 'Тип недвижимости', 'Все типы'),
     ('materials', 'Материалы', 'Все материалы'),
 )
+METADATA = Path(__file__).resolve().parents[1] / 'docs-meta'
 
 
-def render_filter(projects, field, label, all_label):
-    values = sorted({value for project in projects for value in project[field].split('|') if value},
-                    key=str.casefold)
+def render_filter(projects, frequencies, field, label, all_label):
+    counts = Counter(value for project in projects for value in set(project[field].split('|')) if value)
+    values = sorted(counts, key=lambda value: (
+        -max(counts[value], frequencies.get(field, {}).get(value, 0)),
+        value.casefold(),
+    ))
     if not values:
         return ''
     options = '\n'.join(
@@ -91,13 +96,15 @@ def render_card(project):
 
 
 def read_projects():
-    facts = Path(__file__).resolve().parents[1] / 'docs-meta' / 'realizedprojects-facts.tsv'
+    facts = METADATA / 'realizedprojects-facts.tsv'
     with facts.open(encoding='utf-8', newline='') as source:
         return sorted(csv.DictReader(source, delimiter='\t'), key=lambda row: int(row['order']))
 
 
 def render_catalog(projects):
-    filters = '\n'.join(render_filter(projects, *field) for field in PROJECT_FILTERS)
+    frequency_file = METADATA / 'realizedprojects-frequencies.json'
+    frequencies = json.loads(frequency_file.read_text(encoding='utf-8'))['counts']
+    filters = '\n'.join(render_filter(projects, frequencies, *field) for field in PROJECT_FILTERS)
     cards = '\n'.join(render_card(project) for project in projects)
     return f'''<div class="container-xl project-catalog-controls" data-project-controls hidden>
     <div class="project-filter-bar">
