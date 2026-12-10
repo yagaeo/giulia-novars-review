@@ -71,9 +71,6 @@ body { color: var(--preview-text); }
 .preview-play::before { content: ""; margin-left: 3px; border-left: 10px solid currentColor; border-block: 7px solid transparent; }
 .preview-project-photo { display: block; position: relative; aspect-ratio: 1; overflow: hidden; background: #f4f3f0; }
 .preview-project-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.preview-project-dots { display: flex; gap: 2px; position: absolute; bottom: 8px; left: 4px; }
-.preview-project-dots i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
-.preview-project-dots i:first-child { background: #fd4f32; }
 main .intro-video img[src$="/play.svg"] { display: none; }
 #page-nav .expand-item-content { display: none; }
 #page-nav .expand-item.preview-expanded .expand-item-content { display: block; }

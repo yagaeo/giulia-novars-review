@@ -166,6 +166,8 @@ if (catalogControls) {
   const empty = document.querySelector('[data-project-empty]');
   const row = cards[0].parentElement;
 
+  let currentSort = 'popular';
+
   function refreshProjects() {
     const ordered = sort.value === 'date'
       ? [...cards].sort((first, second) => second.dataset.projectDate.localeCompare(first.dataset.projectDate))
@@ -175,8 +177,9 @@ if (catalogControls) {
       card.hidden = !filters.every(filter => !filter.value ||
         card.getAttribute('data-project-' + filter.dataset.projectFilter).split('|').includes(filter.value));
       if (!card.hidden) visible += 1;
-      row.append(card);
+      if (sort.value !== currentSort) row.append(card);
     }
+    currentSort = sort.value;
     total.textContent = 'Найдено: ' + visible + ' из ' + cards.length;
     empty.hidden = visible > 0;
   }
@@ -190,46 +193,39 @@ if (catalogControls) {
   refreshProjects();
 }
 
-const galleryLinks = [...document.querySelectorAll('[data-project-gallery]')];
-if (galleryLinks.length) {
-  const gallery = document.createElement('dialog');
-  gallery.className = 'preview-gallery';
-  gallery.innerHTML = `<form method="dialog"><button class="preview-gallery-close" aria-label="Закрыть">×</button></form>
-    <button class="preview-gallery-prev" type="button" aria-label="Предыдущее фото">‹</button>
-    <figure><img alt=""><figcaption><a></a><span></span></figcaption></figure>
-    <button class="preview-gallery-next" type="button" aria-label="Следующее фото">›</button>`;
-  document.body.append(gallery);
-  let current = 0;
-  let images = [];
-  let activeLink;
-  const image = gallery.querySelector('img');
-  const project = gallery.querySelector('figcaption a');
-  const position = gallery.querySelector('figcaption span');
-  const show = index => {
-    current = (index + images.length) % images.length;
-    image.src = images[current];
-    image.alt = current === 0 ? activeLink.querySelector('img').alt :
-      'Проект ' + activeLink.dataset.projectId + ', фото ' + (current + 1);
-    position.textContent = (current + 1) + ' / ' + images.length;
-  };
-  gallery.querySelector('.preview-gallery-prev').addEventListener('click', () => show(current - 1));
-  gallery.querySelector('.preview-gallery-next').addEventListener('click', () => show(current + 1));
-  gallery.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') show(current - 1);
-    if (event.key === 'ArrowRight') show(current + 1);
-  });
-  gallery.addEventListener('click', event => { if (event.target === gallery) gallery.close(); });
-  for (const link of galleryLinks) {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      images = JSON.parse(link.dataset.projectGallery);
-      if (!images.length) return;
-      event.preventDefault();
-      activeLink = link;
-      project.textContent = link.dataset.projectName;
-      project.href = link.dataset.projectLink;
-      gallery.showModal();
-      show(0);
-    });
+for (const gallery of document.querySelectorAll('[data-project-slider]')) {
+  const carousel = gallery.querySelector('swiper-container');
+  function showCurrentPhoto() {
+    const swiper = carousel.swiper;
+    if (!swiper?.initialized) return;
+    const activeSlide = swiper.slides[swiper.activeIndex];
+    for (const slide of swiper.slides) {
+      slide.querySelector('a').tabIndex = slide === activeSlide ? 0 : -1;
+    }
+    const photo = activeSlide?.querySelector('img[data-src]');
+    if (photo) {
+      photo.src = photo.dataset.src;
+      photo.removeAttribute('data-src');
+    }
   }
+
+  carousel.addEventListener('swiperslidechange', showCurrentPhoto);
+  carousel.addEventListener('swiperinit', showCurrentPhoto);
+  showCurrentPhoto();
+
+  function move(direction) {
+    const swiper = carousel.swiper;
+    if (direction === 'prev') swiper?.slidePrev();
+    else swiper?.slideNext();
+  }
+
+  for (const button of gallery.querySelectorAll('[data-project-slide]')) {
+    button.addEventListener('click', () => move(button.dataset.projectSlide));
+  }
+  gallery.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (!carousel.swiper?.initialized) return;
+    event.preventDefault();
+    move(event.key === 'ArrowLeft' ? 'prev' : 'next');
+  });
 }

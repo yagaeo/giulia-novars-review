@@ -31,18 +31,34 @@ def render_filter(projects, field, label, all_label):
 
 def render_gallery(project, loading='lazy'):
     project_id = escape(project['id'])
-    title = escape(project['title'])
     url = escape(project['source_url'])
     photos = json.loads(project['photos'])
-    photo = escape(photos[0])
-    gallery = escape(json.dumps(photos))
-    dots = '<i></i>' * len(photos)
-    alt = escape(project['photo_alt'])
-    return f'''<a class="project-item preview-project-photo" href="{url}" data-project-gallery="{gallery}"
-           data-project-id="{project_id}" data-project-name="{title}" data-project-link="{url}" aria-label="Фото проекта {project_id}">
-            <img src="{photo}" alt="{alt}" loading="{loading}" decoding="async" width="478" height="478">
-            <span class="preview-project-dots" aria-hidden="true">{dots}</span>
-        </a>'''
+    slides = []
+    for index, photo in enumerate(photos):
+        first = index == 0
+        alt = escape(project['photo_alt']) if first else f'Проект {project_id}, фото {index + 1}'
+        source = 'src' if first else 'data-src'
+        priority = loading if first else 'lazy'
+        tabindex = '' if first else ' tabindex="-1"'
+        slides.append(f'''<swiper-slide>
+            <a class="project-item preview-project-photo" href="{url}"{tabindex}>
+                <img {source}="{escape(photo)}" alt="{alt}" loading="{priority}" decoding="async" width="478" height="478">
+            </a>
+        </swiper-slide>''')
+    controls = ''
+    options = ''
+    if len(photos) > 1:
+        options = ' loop="true" pagination="true" pagination-clickable="true" space-between="20"'
+        controls = '''<button class="project-gallery-arrow project-gallery-prev" type="button" data-project-slide="prev"
+            aria-label="Предыдущее фото"></button>
+        <button class="project-gallery-arrow project-gallery-next" type="button" data-project-slide="next"
+            aria-label="Следующее фото"></button>'''
+    return f'''<div class="project-card-carousel" data-project-slider>
+        <swiper-container{options}>
+            {"".join(slides)}
+        </swiper-container>
+        {controls}
+    </div>'''
 
 
 def render_card(project):
