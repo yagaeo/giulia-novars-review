@@ -15,6 +15,8 @@ from time import monotonic
 from html import escape, unescape
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+from realizedprojects import read_projects, render_catalog, render_related
+
 ORIGIN = 'https://giulianovars.ru'
 FRAGMENT = '<!-- preview-content -->'
 HOME_CONTACT = '<!-- preview-home-contact -->'
@@ -45,7 +47,7 @@ def rewrite_links(markup, origin_route, target_route, routes):
     def replacement(match):
         prefix, quote, raw = match.groups()
         value = unescape(raw)
-        if not value or value.startswith(('#', '?')):
+        if not value or value.startswith(('#', '?')) or value == ORIGIN + '/realizedprojects/#shops_vue':
             return match.group()
         absolute = urlsplit(urljoin(ORIGIN + origin_route, value))
         if absolute.scheme not in ('http', 'https') or absolute.netloc != 'giulianovars.ru':
@@ -75,8 +77,14 @@ def render_pages(root):
     home = home_path.read_text(encoding='utf-8') if home_path else ''
     breadcrumb_file = Path(__file__).with_name('section-breadcrumbs.json')
     breadcrumbs = json.loads(breadcrumb_file.read_text(encoding='utf-8'))
+    projects = read_projects() if '/realizedprojects/' in routes else []
     for route, path in pages.items():
         content = path.read_text(encoding='utf-8')
+        if route == '/realizedprojects/':
+            content = content.replace('<!-- realizedprojects-catalog -->', render_catalog(projects), 1)
+        if route.startswith('/realizedprojects/proekt_'):
+            content = re.sub(r'<!-- related-projects: ([\d ]+) -->',
+                             lambda match: render_related(projects, match[1].split()), content, count=1)
         if HOME_CONTACT in content:
             parts = CONTACT_PART.findall(home)
             if len(parts) != 2:

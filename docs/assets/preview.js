@@ -157,29 +157,38 @@ salonSelect?.addEventListener('change', () => {
   document.querySelector('[data-salon-empty]').hidden = count > 0;
 });
 
-const projectCards = [...document.querySelectorAll('[data-project-order]')];
-const projectFilters = [...document.querySelectorAll('[data-project-filter]')];
-const sort = document.querySelector('[data-project-sort]');
-function refreshProjects() {
-  const sorted = [...projectCards].sort((first, second) => {
-    if (sort.value === 'date') return second.dataset.projectDate.localeCompare(first.dataset.projectDate);
-    return Number(first.dataset.projectOrder) - Number(second.dataset.projectOrder);
-  });
-  const row = projectCards[0]?.parentElement;
-  let count = 0;
-  for (const card of sorted) {
-    const show = projectFilters.every(filter => {
-      const values = card.getAttribute('data-project-' + filter.dataset.projectFilter).split('|');
-      return !filter.value || values.includes(filter.value);
-    });
-    if (show) count += 1;
-    card.hidden = !show;
-    row?.append(card);
+const catalogControls = document.querySelector('[data-project-controls]');
+if (catalogControls) {
+  const cards = [...document.querySelectorAll('[data-project-order]')];
+  const filters = [...catalogControls.querySelectorAll('[data-project-filter]')];
+  const sort = catalogControls.querySelector('[data-project-sort]');
+  const total = catalogControls.querySelector('[data-project-count]');
+  const empty = document.querySelector('[data-project-empty]');
+  const row = cards[0].parentElement;
+
+  function refreshProjects() {
+    const ordered = sort.value === 'date'
+      ? [...cards].sort((first, second) => second.dataset.projectDate.localeCompare(first.dataset.projectDate))
+      : cards;
+    let visible = 0;
+    for (const card of ordered) {
+      card.hidden = !filters.every(filter => !filter.value ||
+        card.getAttribute('data-project-' + filter.dataset.projectFilter).split('|').includes(filter.value));
+      if (!card.hidden) visible += 1;
+      row.append(card);
+    }
+    total.textContent = 'Найдено: ' + visible + ' из ' + cards.length;
+    empty.hidden = visible > 0;
   }
-  document.querySelector('[data-project-empty]').hidden = count > 0;
+
+  catalogControls.addEventListener('change', refreshProjects);
+  catalogControls.querySelector('[data-project-reset]').addEventListener('click', () => {
+    for (const filter of filters) filter.value = '';
+    refreshProjects();
+  });
+  catalogControls.hidden = false;
+  refreshProjects();
 }
-for (const filter of projectFilters) filter.addEventListener('change', refreshProjects);
-sort?.addEventListener('change', refreshProjects);
 
 const galleryLinks = [...document.querySelectorAll('[data-project-gallery]')];
 if (galleryLinks.length) {
@@ -192,12 +201,15 @@ if (galleryLinks.length) {
   document.body.append(gallery);
   let current = 0;
   let images = [];
+  let activeLink;
   const image = gallery.querySelector('img');
   const project = gallery.querySelector('figcaption a');
   const position = gallery.querySelector('figcaption span');
   const show = index => {
     current = (index + images.length) % images.length;
     image.src = images[current];
+    image.alt = current === 0 ? activeLink.querySelector('img').alt :
+      'Проект ' + activeLink.dataset.projectId + ', фото ' + (current + 1);
     position.textContent = (current + 1) + ' / ' + images.length;
   };
   gallery.querySelector('.preview-gallery-prev').addEventListener('click', () => show(current - 1));
@@ -213,8 +225,8 @@ if (galleryLinks.length) {
       images = JSON.parse(link.dataset.projectGallery);
       if (!images.length) return;
       event.preventDefault();
-      image.alt = link.dataset.projectName;
-      project.textContent = link.dataset.projectName + ' — подробнее';
+      activeLink = link;
+      project.textContent = link.dataset.projectName;
       project.href = link.dataset.projectLink;
       gallery.showModal();
       show(0);
