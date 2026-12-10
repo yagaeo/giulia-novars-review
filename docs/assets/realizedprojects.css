@@ -51,14 +51,22 @@
   background: #fff;
 }
 .project-filter-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
+  position: relative;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 .project-filter-option + .project-filter-option { margin-top: 24px; }
-.project-filter-option input { flex: none; margin: 0; accent-color: #1d1d1d; }
+.project-filter-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.project-filter-option input:checked + span { font-weight: 600; }
+.project-filter-option input:focus-visible + span { outline: 1px solid currentColor; outline-offset: 3px; }
+.project-filter-option:hover span { color: #666; }
 .project-sort { margin-inline-start: auto; }
 .project-sort > summary { font-size: 12px; }
 .project-sort > summary::after {

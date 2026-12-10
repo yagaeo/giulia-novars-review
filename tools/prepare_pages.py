@@ -82,6 +82,12 @@ def render_pages(root):
         content = path.read_text(encoding='utf-8')
         if route == '/realizedprojects/':
             content = content.replace('<!-- realizedprojects-catalog -->', render_catalog(projects), 1)
+            for name in ('realizedprojects.css', 'preview.js'):
+                asset = root / 'assets' / name
+                digest = sha256(asset.read_bytes()).hexdigest()[:12]
+                versioned = asset.with_name(f'{asset.stem}.{digest}{asset.suffix}')
+                shutil.copyfile(asset, versioned)
+                content = content.replace(f'/assets/{name}"', f'/assets/{versioned.name}"')
         if route.startswith('/realizedprojects/proekt_'):
             content = re.sub(r'<!-- related-projects: ([\d ]+) -->',
                              lambda match: render_related(projects, match[1].split()), content, count=1)
