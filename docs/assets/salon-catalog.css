@@ -1,0 +1,136 @@
+.salon-catalog [hidden] {
+  display: none !important;
+}
+
+.salon-intro {
+  max-width: 720px;
+  margin: 16px auto 0;
+  text-align: center;
+}
+
+.salon-toolbar,
+.salon-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.salon-toolbar {
+  justify-content: space-between;
+  margin: 20px 0;
+}
+
+.salon-city-field {
+  display: grid;
+  width: min(100%, 383px);
+  gap: 6px;
+  margin: 0;
+}
+
+.salon-city-field select {
+  min-height: 38px;
+  border: 1px solid #e1e1e1;
+  border-radius: 12px;
+  padding-inline: 15px;
+  background: #fff;
+  color: inherit;
+}
+
+.salon-link-list {
+  padding: 0;
+  list-style: none;
+}
+
+.salon-group {
+  margin-top: 26px;
+}
+
+.salon-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.salon-card {
+  min-width: 0;
+  border: 1px solid #e1e1e1;
+  padding: 18px;
+}
+
+.salon-card > :last-child {
+  margin-bottom: 0;
+}
+
+.salon-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.salon-card address,
+.salon-details address {
+  font-style: normal;
+}
+
+.salon-card p,
+.salon-card address {
+  margin-bottom: 8px;
+}
+
+.salon-card .salon-links {
+  margin-top: 16px;
+}
+
+.salon-details {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.salon-details img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.salon-details dd {
+  margin: 0 0 12px;
+}
+
+.salon-details a {
+  overflow-wrap: anywhere;
+}
+
+.salon-faq details {
+  padding: 12px 0;
+  border-bottom: 1px solid #e1e1e1;
+}
+
+.salon-faq summary {
+  cursor: pointer;
+}
+
+.salon-faq details p {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 767px) {
+  .salon-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .salon-intro {
+    text-align: left;
+  }
+}
+
+.salon-gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}

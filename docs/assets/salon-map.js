@@ -1,8 +1,11 @@
 (() => {
   const panel = document.querySelector('[data-map-salons]');
-  if (!panel) return;
+  if (!panel || panel.hidden) return;
 
   const filter = panel.querySelector('#map-city');
+  const fixedCity = panel.dataset.mapCity;
+  const catalogLink = panel.querySelector('[data-map-catalog-link]');
+  const query = new URLSearchParams(location.search);
   const canvas = panel.querySelector('#salon-map');
   const status = panel.querySelector('[role=status]');
   const source = new URL('../map/salons.json', document.currentScript.src);
@@ -63,7 +66,7 @@
 
     try {
       clearError();
-      initializeMap(salons);
+      initializeMap(fixedCity ? salons.filter(salon => salon.cityCode === fixedCity) : salons);
     } catch (error) {
       retryLoad = () => location.reload();
       showError('Не удалось открыть карту салонов.');
@@ -73,6 +76,7 @@
 
   function initializeMap(salons) {
     const map = L.map(canvas, { scrollWheelZoom: false, zoomControl: false });
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" title="Leaflet">Leaflet</a>');
     L.control.zoom({
       position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить',
     }).addTo(map);
@@ -161,8 +165,12 @@
       marker: L.marker(salon.coordinates, { icon, title: salon.name, alt: salon.name })
         .bindPopup(() => popup(salon), { maxWidth: 285 }),
     }));
-    for (const [code, label] of new Map(salons.map(salon => [salon.cityCode, salon.city]))) {
-      filter.add(new Option(label, code));
+    const cities = new Map(salons.map(salon => [salon.cityCode, salon.city]));
+    const cityOptions = [...cities].sort((a, b) => a[1].localeCompare(b[1], 'ru'));
+    if (filter) {
+      for (const [code, label] of cityOptions) filter.add(new Option(label, code));
+      filter.disabled = false;
+      filter.addEventListener('change', () => showCity(filter.value));
     }
 
     function showCity(code) {
@@ -171,10 +179,16 @@
       clusters.addLayers(visible.map(({ marker }) => marker));
       if (visible.length === 1) {
         map.setView(visible[0].salon.coordinates, 12);
-      } else {
+      } else if (visible.length) {
         map.fitBounds(clusters.getBounds(), { padding: [30, 45], maxZoom: code ? 12 : 4 });
       }
       showCount(visible.length);
+      if (catalogLink) {
+        const url = new URL(catalogLink.href);
+        if (code) url.searchParams.set('city', code);
+        else url.searchParams.delete('city');
+        catalogLink.href = url;
+      }
     }
 
     function showCount(count) {
@@ -182,21 +196,19 @@
       status.textContent = 'Салонов на карте: ' + count;
     }
 
-    filter.disabled = false;
-    filter.addEventListener('change', () => showCity(filter.value));
-    const query = canvas.dataset.salon || new URLSearchParams(location.search).get('salon');
-    const match = markers.find(({ salon }) => salon.slug === query || salon.id === query);
+    const target = canvas.dataset.salon || query.get('salon');
+    const match = markers.find(({ salon }) => salon.slug === target || salon.id === target);
     if (match && canvas.dataset.salon) {
       match.marker.addTo(map);
       map.setView(match.salon.coordinates, 14);
       showCount(1);
       return;
     }
-    showCity(match?.salon.cityCode || '');
-    if (match) {
-      filter.value = match.salon.cityCode;
-      clusters.zoomToShowLayer(match.marker, () => match.marker.openPopup());
-    }
+    const selectedCity = fixedCity || match?.salon.cityCode || query.get('city');
+    const city = cities.has(selectedCity) ? selectedCity : '';
+    if (filter) filter.value = city;
+    showCity(city);
+    if (match) clusters.zoomToShowLayer(match.marker, () => match.marker.openPopup());
   }
 
   loadSalons();

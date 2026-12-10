@@ -16,6 +16,7 @@ from html import escape, unescape
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from realizedprojects import read_projects, render_catalog, render_related
+from salons import DIRECTORY_ROUTES, DOM_ROUTE, render_directory, render_dom
 
 ORIGIN = 'https://giulianovars.ru'
 FRAGMENT = '<!-- preview-content -->'
@@ -78,8 +79,13 @@ def render_pages(root):
     breadcrumb_file = Path(__file__).with_name('section-breadcrumbs.json')
     breadcrumbs = json.loads(breadcrumb_file.read_text(encoding='utf-8'))
     projects = read_projects() if '/realizedprojects/' in routes else []
+    salons = json.loads((root / 'map' / 'salons.json').read_text(encoding='utf-8')) if routes & (DIRECTORY_ROUTES | {DOM_ROUTE}) else []
     for route, path in pages.items():
         content = path.read_text(encoding='utf-8')
+        if route in DIRECTORY_ROUTES:
+            content = render_directory(content, route, salons)
+        if route == DOM_ROUTE:
+            content = render_dom(content, next(salon for salon in salons if salon['source'].endswith(DOM_ROUTE)))
         if route == '/realizedprojects/':
             content = content.replace('<!-- realizedprojects-catalog -->', render_catalog(projects), 1)
             for name in ('realizedprojects.css', 'preview.js'):
@@ -155,7 +161,13 @@ def build(source, output, media_budget=420):
     files = sorted(path for path in output.rglob('*') if path.suffix in {'.html', '.css'})
     text = {path: path.read_text(encoding='utf-8') for path in files}
     counts = Counter(url.group() for page in text.values() for url in ASSET_URL.finditer(page))
-    urls = sorted(counts, key=lambda url: (-counts[url], url))
+    salon_media = {
+        url.group()
+        for route in DIRECTORY_ROUTES | {DOM_ROUTE}
+        for main in MAIN.finditer(text.get(output / route.strip('/') / 'index.html', ''))
+        for url in ASSET_URL.finditer(main.group())
+    }
+    urls = sorted(counts, key=lambda url: (url not in salon_media, -counts[url], url))
     fonts = {url for url in urls if Path(urlsplit(url).path).suffix.lower() in FONT_SIGNATURES}
     assets = output / 'assets' / 'media'
     assets.mkdir(parents=True)

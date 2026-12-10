@@ -252,7 +252,8 @@
     ],
     "websites": [],
     "source": "https://giulianovars.ru/shops/salon/kazan/",
-    "link": "../shops/salon/kazan/"
+    "link": "../shops/salon/kazan/",
+    "photo": "https://giulianovars.ru/upload/iblock/f60/rkca53se8a377juhwf5rbphjcoo368e8.webp"
   },
   {
     "id": "527",
@@ -412,8 +413,8 @@
     "slug": "moskva-dom",
     "city": "Москва",
     "cityCode": "moskva",
-    "name": "“Giulia Novars”, Москва, ТЦ The Dom",
-    "address": "Москва, Шелепихинская наб., 34/2, ТЦ \"The Dom\", 1 этаж",
+    "name": "Салон Giulia Novars в Москве, ТЦ The Dom",
+    "address": "Москва, Шелепихинская наб., 34, корп. 2, ТЦ The Dom, 1 этаж",
     "coordinates": [
       55.762789,
       37.508984
@@ -431,15 +432,20 @@
       "giulianovars.gallery"
     ],
     "source": "https://giulianovars.ru/shops/salon/moskva-dom/",
-    "link": "../shops/salon/moskva-dom/"
+    "link": "../shops/salon/moskva-dom/",
+    "photo": "https://giulianovars.ru/upload/iblock/ff7/cfj0xojcvofeq212agqj3el8hdhvtecb.jpg",
+    "profiles": {
+      "Яндекс Карты": "https://yandex.ru/maps/org/154171735888/",
+      "2ГИС": "https://2gis.ru/moscow/firm/70000001039644856"
+    }
   },
   {
     "id": "560",
     "slug": "moskva-rigamoll",
-    "city": "Москва",
-    "cityCode": "moskva",
-    "name": "“Giulia Novars”, Москва, ТРК РигаМолл",
-    "address": "Москва, Новорижское шоссе, 5-й км от МКАД, ТРК «РИГАМОЛЛ», 3 этаж, Мебель Гранд Холл.",
+    "city": "Красногорский округ",
+    "cityCode": "krasnogorskiy-okrug",
+    "name": "Giulia Novars, ТРК «РигаМолл»",
+    "address": "Красногорский округ, Новорижское шоссе, 5-й км от МКАД, ТРК «РигаМолл», 3 этаж, Мебель Гранд Холл",
     "coordinates": [
       55.799152,
       37.274242
@@ -457,7 +463,8 @@
     "websites": [
       "rigamoll.giulianovars.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-rigamoll/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-rigamoll/",
+    "photo": "https://giulianovars.ru/upload/iblock/2b5/2b5b963a8053cafcb085ee3295c8bfe0.jpg"
   },
   {
     "id": "559",
@@ -484,7 +491,8 @@
     "websites": [
       "giulianovars-leninsky.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-9/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-9/",
+    "photo": "https://giulianovars.ru/upload/iblock/4b6/yrq4fp8k0ury07qoj99te6wme8lf7h4x.jpg"
   },
   {
     "id": "558",
@@ -511,7 +519,8 @@
     "websites": [
       "giulianovars-mosfilm.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-store/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-store/",
+    "photo": "https://giulianovars.ru/upload/iblock/789/bh7528pzpkd6ii25bmuy6pzpsoauddtu.webp"
   },
   {
     "id": "556",
@@ -536,7 +545,8 @@
     "websites": [
       "city.giulianovars.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-city/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-city/",
+    "photo": "https://giulianovars.ru/upload/iblock/295/m5e8ll5hs5htt3e5s7phzrlt5dey4c55.webp"
   },
   {
     "id": "555",
@@ -562,7 +572,8 @@
     "websites": [
       "mebelart-group.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-twinstore/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-twinstore/",
+    "photo": "https://giulianovars.ru/upload/iblock/059/mzdube81g22o3q6mk53g37ljwqevr302.webp"
   },
   {
     "id": "554",
@@ -588,7 +599,8 @@
     "websites": [
       "giulianovars.art"
     ],
-    "source": "https://giulianovars.ru/shops/salon/komsomolskiy/"
+    "source": "https://giulianovars.ru/shops/salon/komsomolskiy/",
+    "photo": "https://giulianovars.ru/upload/iblock/c59/c59e7d567cdf9a266ab7c6d3bba7cbdb.jpg"
   },
   {
     "id": "553",
@@ -614,7 +626,8 @@
     "websites": [
       "giulianovars.style"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-smolenka/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-smolenka/",
+    "photo": "https://giulianovars.ru/upload/iblock/c7c/0akqfwfv9ed9kqyt9g595fdqtqcrkc3k.webp"
   },
   {
     "id": "552",
@@ -643,15 +656,16 @@
     "websites": [
       "mira.giulianovars.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-mira71/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-mira71/",
+    "photo": "https://giulianovars.ru/upload/iblock/3e2/3e261d56834dd3c1fae79ec3200d46fc.jpg"
   },
   {
     "id": "551",
     "slug": "moskva-grand",
-    "city": "Москва",
-    "cityCode": "moskva",
-    "name": "“Giulia Novars“, Москва, ТК Гранд",
-    "address": "Москва, Ленинградское шоссе, ТК «Гранд», 2 этаж (павильон у перехода из Гранд-1 в Гранд-2)",
+    "city": "Химки",
+    "cityCode": "khimki",
+    "name": "Giulia Novars, МТК «Гранд»",
+    "address": "Химки, ул. Бутаково, 4, «Гранд-1», 2 этаж (у перехода в «Гранд-2»)",
     "coordinates": [
       55.885222002902,
       37.437892231491
@@ -666,7 +680,8 @@
       "giulia_novars07@mail.ru"
     ],
     "websites": [],
-    "source": "https://giulianovars.ru/shops/salon/moskva-grand/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-grand/",
+    "photo": "https://giulianovars.ru/upload/iblock/d72/h1huipe4f7qwcrqox6n0af3ggt7x4erd.jpg"
   },
   {
     "id": "550",
@@ -693,7 +708,8 @@
     "websites": [
       "giulianovars.center"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-taganka/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-taganka/",
+    "photo": "https://giulianovars.ru/upload/iblock/12b/96wb599wczy1q1ul2ms5xboi4dhxlgmp.jpg"
   },
   {
     "id": "536",
@@ -719,7 +735,8 @@
     "websites": [
       "giulianovars-projects.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/moskva-hodynka/"
+    "source": "https://giulianovars.ru/shops/salon/moskva-hodynka/",
+    "photo": "https://giulianovars.ru/upload/iblock/a80/9n83m12k3ybe27a3lvrsls72jbsfzpp9.jpg"
   },
   {
     "id": "533",
@@ -919,7 +936,8 @@
       "spb.giulianovars.ru"
     ],
     "source": "https://giulianovars.ru/shops/salon/sankt-peterburg-moskovskij/",
-    "link": "../shops/salon/sankt-peterburg-moskovskij/"
+    "link": "../shops/salon/sankt-peterburg-moskovskij/",
+    "photo": "https://giulianovars.ru/upload/iblock/764/764b372e77e5c121846d466b475dcc62.jpg"
   },
   {
     "id": "1203",
