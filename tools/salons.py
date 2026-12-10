@@ -7,6 +7,7 @@ import re
 from urllib.parse import urlencode
 
 ORIGIN = 'https://giulianovars.ru'
+BRAND = {'@type': 'Brand', '@id': ORIGIN + '/#brand', 'name': 'Giulia Novars'}
 MOSCOW = 'moskva'
 DIRECTORY_ROUTES = {'/shops/', '/shops/moskva/'}
 DOM_ROUTE = '/shops/salon/moskva-dom/'
@@ -92,7 +93,7 @@ def schema(salon):
         },
         'geo': {'@type': 'GeoCoordinates', 'latitude': latitude, 'longitude': longitude},
         'telephone': [telephone(phone) for phone in salon['phones']],
-        'brand': {'@type': 'Brand', 'name': 'Giulia Novars'},
+        'brand': BRAND,
     }
     if 'photo' in salon:
         store['image'] = salon['photo']
@@ -140,7 +141,7 @@ def render_directory(markup, route, salons):
         cards.append(grid)
         ordered.extend(members)
     organization = {'@type': 'Organization', '@id': ORIGIN + '/#organization',
-                    'name': 'Giulia Novars', 'url': ORIGIN + '/'}
+                    'name': 'Giulia Novars', 'url': ORIGIN + '/', 'brand': {'@id': BRAND['@id']}}
     item_list = {
         '@type': 'ItemList',
         'url': ORIGIN + route,
