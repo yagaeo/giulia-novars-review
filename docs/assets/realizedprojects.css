@@ -6,9 +6,7 @@
 }
 
 .project-catalog-intro p { margin: 0 0 8px; }
-.project-catalog-intro a,
-.project-overview a,
-.project-detail-links a { text-decoration: underline; text-underline-offset: .2em; }
+.project-catalog-intro a { text-decoration: underline; text-underline-offset: .2em; }
 .project-sample-note,
 .project-card-number,
 .project-card-designer { color: #58544f; }
@@ -52,13 +50,12 @@
 .project-detail-title { line-height: 1.15; text-wrap: balance; }
 .project-overview {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 14px 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
   margin: 0;
 }
 .project-overview dt, .project-overview dd { margin: 0; }
-.project-overview dt { color: #58544f; margin-bottom: 3px; font-weight: 400; }
-.project-overview-products { grid-column: 1 / -1; }
+.project-overview dt { color: #666; font-weight: 400; text-transform: uppercase; }
 .project-detail-links { margin: 14px 0 0; }
 .project-related-name { margin: 8px 0 0; font-size: 1.05rem; line-height: 1.35; }
 .project-related-link:hover, .project-related-link:focus-visible { text-decoration: underline; }
@@ -68,7 +65,6 @@
   .project-catalog-controls .preview-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
   .project-catalog-controls .form-select { font-size: 14px; }
   .project-detail-title { font-size: clamp(24px, 6vw, 36px); }
-  .project-overview { grid-template-columns: 1fr; gap: 10px; }
 }
 
 /* Each carousel uses the same Swiper pagination as the factory site. */
@@ -104,6 +100,13 @@
 #element_vue .carousel > .nav-swiper { display: none; }
 
 @media (min-width: 992px) {
+  .project-overview {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .project-overview-products:nth-child(4) { grid-column: span 2; }
+  .project-overview-design { text-align: right; }
+
   :is(.project-card-carousel, #element_vue .carousel) > swiper-container {
     --swiper-pagination-bullet-inactive-color: #fff;
     --swiper-pagination-bullet-horizontal-gap: 8px;
