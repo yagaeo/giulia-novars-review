@@ -47,7 +47,7 @@ def rewrite_links(markup, origin_route, target_route, routes):
     def replacement(match):
         prefix, quote, raw = match.groups()
         value = unescape(raw)
-        if not value or value.startswith(('#', '?')) or value == ORIGIN + '/realizedprojects/#shops_vue':
+        if not value or value.startswith(('#', '?')):
             return match.group()
         absolute = urlsplit(urljoin(ORIGIN + origin_route, value))
         if absolute.scheme not in ('http', 'https') or absolute.netloc != 'giulianovars.ru':

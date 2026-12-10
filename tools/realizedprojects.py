@@ -6,12 +6,10 @@ import json
 from pathlib import Path
 
 
-PRIMARY_FILTERS = (
+PROJECT_FILTERS = (
     ('city', 'Город', 'Все города'),
     ('products', 'Изделия', 'Все изделия'),
     ('complex', 'Тип проекта', 'Все проекты'),
-)
-MORE_FILTERS = (
     ('object', 'Тип недвижимости', 'Все типы'),
     ('style', 'Стиль', 'Все стили'),
     ('materials', 'Материалы', 'Все материалы'),
@@ -91,21 +89,16 @@ def read_projects():
 
 
 def render_catalog(projects):
-    primary = '\n'.join(render_filter(projects, *field) for field in PRIMARY_FILTERS)
-    additional = '\n'.join(render_filter(projects, *field) for field in MORE_FILTERS).strip()
-    more = f'''<details class="project-more-filters"><summary>Еще фильтры</summary>
-            <div class="preview-filters">{additional}</div>
-        </details>''' if additional else ''
+    filters = '\n'.join(render_filter(projects, *field) for field in PROJECT_FILTERS)
     cards = '\n'.join(render_card(project) for project in projects)
     return f'''<div class="container-xl project-catalog-controls" data-project-controls hidden>
-    <div class="preview-filters project-primary-filters">
-        {primary}
+    <div class="preview-filters">
+        {filters}
         <label>Сортировка<select class="form-select" data-project-sort>
             <option value="popular">По популярности</option>
             <option value="date">Сначала новые</option>
         </select></label>
     </div>
-    {more}
     <div class="project-filter-status">
         <p data-project-count role="status">Найдено: {len(projects)} из {len(projects)}</p>
         <button type="button" class="project-reset" data-project-reset>Сбросить фильтры</button>
