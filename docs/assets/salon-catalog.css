@@ -46,11 +46,21 @@
   margin-top: 26px;
 }
 
-.salon-directory {
+.salon-directory,
+.salon-groups {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
   margin-top: 12px;
+}
+
+.salon-groups {
+  row-gap: 0;
+  align-items: start;
+}
+
+.salon-group--multiple {
+  grid-column: 1 / -1;
 }
 
 .salon-card {

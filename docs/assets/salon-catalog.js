@@ -37,6 +37,10 @@
   const params = new URLSearchParams(location.search);
   const showingMap = params.get('view') === 'map';
   mapLink.href = '?view=map';
+  for (const link of list.querySelectorAll('a[href*="?salon="]')) {
+    const salon = new URL(link.href).searchParams.get('salon');
+    link.href = '?' + new URLSearchParams({ view: 'map', salon });
+  }
 
   list.hidden = showingMap;
   map.hidden = !showingMap;

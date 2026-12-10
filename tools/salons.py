@@ -134,7 +134,8 @@ def render_directory(markup, route, salons):
         ) + '\n</div>'
         if not regional:
             heading = f'<a class="link link--black_border" href="/shops/moskva/">{label}</a>' if city == MOSCOW else label
-            grid = (f'<section class="salon-group" data-catalog-group="{escape(city)}" aria-labelledby="city-{escape(city)}">\n'
+            group_class = 'salon-group salon-group--multiple' if len(members) > 1 else 'salon-group'
+            grid = (f'<section class="{group_class}" data-catalog-group="{escape(city)}" aria-labelledby="city-{escape(city)}">\n'
                     f'<h3 id="city-{escape(city)}" class="text-h4">{heading}</h3>\n{grid}\n</section>')
         cards.append(grid)
         ordered.extend(members)
@@ -152,7 +153,10 @@ def render_directory(markup, route, salons):
     options = '\n'.join(
         f'<option value="{escape(city)}">{escape(groups[city][0]["city"])}</option>' for city in cities
     )
-    return (markup.replace('<!-- salon-directory -->', '\n'.join(cards))
+    directory = '\n'.join(cards)
+    if not regional:
+        directory = '<div class="salon-groups">\n' + directory + '\n</div>'
+    return (markup.replace('<!-- salon-directory -->', directory)
             .replace('<!-- salon-city-options -->', options)
             .replace('<!-- moscow-count -->', count_label(len(ordered)))
             .replace('</main>', json_ld(organization, item_list, *map(schema, ordered)) + '\n</main>', 1))
