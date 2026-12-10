@@ -7,24 +7,32 @@ from pathlib import Path
 
 
 PROJECT_FILTERS = (
-    ('city', 'Город', 'Все города'),
-    ('products', 'Изделия', 'Все изделия'),
-    ('complex', 'Тип проекта', 'Все проекты'),
-    ('object', 'Тип недвижимости', 'Все типы'),
-    ('style', 'Стиль', 'Все стили'),
-    ('materials', 'Материалы', 'Все материалы'),
-    ('models', 'Модель мебели', 'Все модели'),
+    ('city', 'Город'),
+    ('style', 'Стиль'),
+    ('models', 'Модели'),
+    ('complex', 'Комплексные проекты'),
+    ('products', 'Изделия'),
+    ('object', 'Тип недвижимости'),
+    ('materials', 'Материалы'),
 )
 
 
-def render_filter(projects, field, label, all_label):
+def render_filter(projects, field, label):
     values = sorted({value for project in projects for value in project[field].split('|') if value},
                     key=str.casefold)
     if not values:
         return ''
-    options = ''.join(f'<option>{escape(value)}</option>' for value in values)
-    return (f'<label>{label}<select class="form-select" data-project-filter="{field}">'
-            f'<option value="">{all_label}</option>{options}</select></label>')
+    options = '\n'.join(
+        f'<label class="project-filter-option"><input class="form-checkbox" type="checkbox" '
+        f'value="{escape(value)}"><span>{escape(value)}</span></label>'
+        for value in values
+    )
+    return f'''<details class="project-filter" data-project-filter="{field}">
+        <summary>{label}</summary>
+        <div class="project-filter-options" role="group" aria-label="{label}">
+            {options}
+        </div>
+    </details>'''
 
 
 def render_gallery(project, loading='lazy'):
@@ -92,14 +100,17 @@ def render_catalog(projects):
     filters = '\n'.join(render_filter(projects, *field) for field in PROJECT_FILTERS)
     cards = '\n'.join(render_card(project) for project in projects)
     return f'''<div class="container-xl project-catalog-controls" data-project-controls hidden>
-    <div class="preview-filters">
+    <div class="project-filter-bar">
         {filters}
-        <label>Сортировка<select class="form-select" data-project-sort>
-            <option value="popular">По популярности</option>
-            <option value="date">Сначала новые</option>
-        </select></label>
+        <details class="project-filter project-sort">
+            <summary>Сортировка: <span data-project-sort-label>По популярности</span></summary>
+            <div class="project-filter-options" role="group" aria-label="Сортировка">
+                <label class="project-filter-option"><input type="radio" name="project-sort" value="popular" checked><span>По популярности</span></label>
+                <label class="project-filter-option"><input type="radio" name="project-sort" value="date"><span>Сначала новые</span></label>
+            </div>
+        </details>
     </div>
-    <div class="project-filter-actions">
+    <div class="project-filter-actions" hidden>
         <button type="button" class="project-reset" data-project-reset>Сбросить фильтры</button>
     </div>
 </div>

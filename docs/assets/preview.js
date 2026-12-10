@@ -160,32 +160,91 @@ salonSelect?.addEventListener('change', () => {
 const catalogControls = document.querySelector('[data-project-controls]');
 if (catalogControls) {
   const cards = [...document.querySelectorAll('[data-project-order]')];
+  const filterBar = catalogControls.querySelector('.project-filter-bar');
+  const menus = [...filterBar.querySelectorAll('details')];
   const filters = [...catalogControls.querySelectorAll('[data-project-filter]')];
-  const sort = catalogControls.querySelector('[data-project-sort]');
+  const sortLabel = catalogControls.querySelector('[data-project-sort-label]');
+  const reset = catalogControls.querySelector('[data-project-reset]');
   const empty = document.querySelector('[data-project-empty]');
   const row = cards[0].parentElement;
 
   let currentSort = 'popular';
 
+  function closeMenus(except) {
+    for (const menu of menus) {
+      if (menu !== except) menu.open = false;
+    }
+  }
+
+  for (const menu of menus) {
+    menu.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      closeMenus(menu);
+      menu.open = true;
+    });
+    menu.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && !menu.querySelector(':focus-visible')) menu.open = false;
+    });
+    menu.addEventListener('toggle', () => {
+      if (menu.open) closeMenus(menu);
+    });
+    menu.querySelector('summary').addEventListener('click', event => {
+      if (event.pointerType === 'mouse' && menu.open && menu.matches(':hover')) event.preventDefault();
+    });
+  }
+  filterBar.addEventListener('focusout', event => {
+    const menu = event.target.closest('details');
+    if (menu && !menu.contains(event.relatedTarget) && !menu.matches(':hover')) menu.open = false;
+  });
+  document.addEventListener('click', event => {
+    if (!filterBar.contains(event.target)) closeMenus();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const menu = menus.find(item => item.open);
+    if (!menu) return;
+    if (menu.contains(document.activeElement)) menu.querySelector('summary').focus();
+    closeMenus();
+  });
+
   function refreshProjects() {
+    const activeFilters = [];
+    for (const filter of filters) {
+      const values = [...filter.querySelectorAll('input:checked')].map(input => input.value);
+      filter.toggleAttribute('data-selected', values.length > 0);
+      if (values.length) activeFilters.push([filter.dataset.projectFilter, values]);
+    }
+
+    const sort = catalogControls.querySelector('[name="project-sort"]:checked');
     const ordered = sort.value === 'date'
       ? [...cards].sort((first, second) => second.dataset.projectDate.localeCompare(first.dataset.projectDate))
       : cards;
     let hasMatches = false;
     for (const card of ordered) {
-      card.hidden = !filters.every(filter => !filter.value ||
-        card.getAttribute('data-project-' + filter.dataset.projectFilter).split('|').includes(filter.value));
+      card.hidden = !activeFilters.every(([field, values]) => {
+        const projectValues = card.getAttribute('data-project-' + field).split('|');
+        return values.some(value => projectValues.includes(value));
+      });
       if (!card.hidden) hasMatches = true;
       if (sort.value !== currentSort) row.append(card);
     }
     currentSort = sort.value;
+    sortLabel.textContent = sort.nextElementSibling.textContent;
     empty.hidden = hasMatches;
+    reset.parentElement.hidden = activeFilters.length === 0;
   }
 
-  catalogControls.addEventListener('change', refreshProjects);
-  catalogControls.querySelector('[data-project-reset]').addEventListener('click', () => {
-    for (const filter of filters) filter.value = '';
+  catalogControls.addEventListener('change', event => {
     refreshProjects();
+    if (event.target.name === 'project-sort') {
+      event.target.closest('details').querySelector('summary').focus();
+      closeMenus();
+    }
+  });
+  reset.addEventListener('click', () => {
+    for (const input of filterBar.querySelectorAll('[data-project-filter] input:checked')) input.checked = false;
+    refreshProjects();
+    menus[0]?.querySelector('summary').focus();
   });
   catalogControls.hidden = false;
   refreshProjects();
