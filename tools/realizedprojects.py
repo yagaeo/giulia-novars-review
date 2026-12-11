@@ -19,6 +19,11 @@ PROJECT_FILTERS = (
 METADATA = Path(__file__).resolve().parents[1] / 'docs-meta'
 
 
+def normalize_object(value):
+    """Use one house category while preserving the original source facts."""
+    return 'Дом' if value == 'Загородный дом' else value
+
+
 def render_filter(projects, frequencies, field, label, all_label):
     counts = Counter(value for project in projects for value in set(project[field].split('|')) if value)
     values = sorted(counts, key=lambda value: (
@@ -98,12 +103,21 @@ def render_card(project):
 def read_projects():
     facts = METADATA / 'realizedprojects-facts.tsv'
     with facts.open(encoding='utf-8', newline='') as source:
-        return sorted(csv.DictReader(source, delimiter='\t'), key=lambda row: int(row['order']))
+        projects = list(csv.DictReader(source, delimiter='\t'))
+    for project in projects:
+        project['object'] = '|'.join(dict.fromkeys(
+            normalize_object(value) for value in project['object'].split('|')
+        ))
+    return sorted(projects, key=lambda row: int(row['order']))
 
 
 def render_catalog(projects):
     frequency_file = METADATA / 'realizedprojects-frequencies.json'
     frequencies = json.loads(frequency_file.read_text(encoding='utf-8'))['counts']
+    object_counts = Counter()
+    for value, count in frequencies.get('object', {}).items():
+        object_counts[normalize_object(value)] += count
+    frequencies['object'] = object_counts
     filters = '\n'.join(render_filter(projects, frequencies, *field) for field in PROJECT_FILTERS)
     cards = '\n'.join(render_card(project) for project in projects)
     return f'''<div class="container-xl project-catalog-controls" data-project-controls hidden>
