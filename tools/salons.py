@@ -128,8 +128,11 @@ def render_directory(markup, route, salons):
         members = groups[city]
         if not regional:
             label = escape(members[0]['city'])
-            page = ' data-catalog-city-page="/shops/moskva/"' if city == MOSCOW else ''
-            options.append(f'<option value="{escape(city)}"{page}>{label}</option>')
+            attrs = f'class="salon-city-option" data-city-option="{escape(city)}"'
+            if city == MOSCOW:
+                options.append(f'<li><a href="/shops/moskva/" {attrs}>{label}</a></li>')
+            else:
+                options.append(f'<li><button type="button" {attrs}>{label}</button></li>')
         ordered.extend(members)
     organization = {'@type': 'Organization', '@id': ORIGIN + '/#organization',
                     'name': 'Giulia Novars', 'url': ORIGIN + '/', 'brand': {'@id': BRAND['@id']}}

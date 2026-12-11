@@ -22,14 +22,88 @@
 }
 
 .salon-city-field {
-  width: min(100%, 383px);
-  margin: 0;
-  min-height: 38px;
+  position: relative;
+  width: min(100%, 385px);
+}
+
+.salon-city-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 3px 16px;
   border: 1px solid #e1e1e1;
-  border-radius: 12px;
-  padding-inline: 15px;
+  border-radius: 10px;
   background: #fff;
+  color: rgb(29 29 29 / 65%);
+  font: 400 14px/20px SFProDisplay, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.salon-city-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  height: 25px;
+}
+
+.salon-city-arrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.salon-city-popup {
+  position: absolute;
+  z-index: 3;
+  inset: 100% 0 auto;
+  padding-top: 7px;
+}
+
+.salon-city-options {
+  max-height: min(400px, 60dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #888 transparent;
+  margin: 0;
+  padding: 0 19px;
+  border: 1px solid #e1e1e1;
+  background: #fff;
+  list-style: none;
+}
+
+.salon-city-options > li + li {
+  border-top: 1px solid #e1e1e1;
+}
+
+.salon-city-option {
+  display: block;
+  width: 100%;
+  padding: 20px 0;
+  border: 0;
+  background: transparent;
   color: inherit;
+  font: 400 14px/18px Futura, sans-serif;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.salon-city-option:hover,
+.salon-city-option:focus-visible {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (any-pointer: coarse) {
+  .salon-city-trigger {
+    min-height: 44px;
+  }
 }
 
 .salon-link-list {

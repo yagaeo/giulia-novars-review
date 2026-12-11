@@ -11,10 +11,18 @@
   <section class="container-xl mb-75 mb-lg-120" aria-labelledby="salon-list">
     <h2 class="text-h3" id="salon-list">Адреса салонов</h2>
     <div class="salon-toolbar">
-      <select class="salon-city-field" aria-label="Город" data-catalog-city disabled>
-        <option value="">Все города</option>
-        <!-- salon-city-options -->
-      </select>
+      <div class="salon-city-field" data-catalog-city>
+        <button type="button" class="salon-city-trigger" aria-expanded="false" aria-controls="salon-cities" disabled>
+          <span data-city-label>Все города</span>
+          <span class="salon-city-arrow" aria-hidden="true"></span>
+        </button>
+        <div class="salon-city-popup" id="salon-cities" hidden>
+          <ul class="salon-city-options" aria-label="Города">
+            <li><button type="button" class="salon-city-option" data-city-option="">Все города</button></li>
+            <!-- salon-city-options -->
+          </ul>
+        </div>
+      </div>
       <nav class="salon-links" aria-label="Вид каталога">
         <a href="#salon-list" class="btn btn--black btn--sm" aria-current="true">Списком</a>
         <a href="/map/" class="btn btn--grey btn--sm" data-catalog-map-link>На карте</a>

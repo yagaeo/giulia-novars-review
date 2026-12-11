@@ -23,7 +23,7 @@ FRAGMENT = '<!-- preview-content -->'
 HOME_CONTACT = '<!-- preview-home-contact -->'
 CONTACT_PART = re.compile(r'<!-- preview-contact-part -->\s*(.*?)\s*<!-- /preview-contact-part -->', re.DOTALL)
 MAIN = re.compile(r'<main\b.*?</main>', re.DOTALL)
-LINK = re.compile(r'(\b(?:href|src|poster|data-project-link|data-catalog-city-page)=)(["\'])(.*?)\2', re.DOTALL)
+LINK = re.compile(r'(\b(?:href|src|poster|data-project-link)=)(["\'])(.*?)\2', re.DOTALL)
 TITLE = re.compile(r'<title>.*?</title>', re.DOTALL)
 BREADCRUMB = re.compile(
     r'<div class="bx-breadcrumb d-flex align-items-center" itemscope=.*?'
