@@ -72,6 +72,8 @@
 }
 
 .salon-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   border: 1px solid #e1e1e1;
   padding: 18px;
@@ -86,7 +88,7 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   display: block;
-  margin-bottom: 16px;
+  margin: 16px 0 0;
 }
 
 .salon-card address,
@@ -99,26 +101,13 @@
   margin-bottom: 8px;
 }
 
-.salon-card .salon-links {
-  margin-top: 16px;
-}
-
-.salon-groups .salon-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.salon-groups .salon-card > h4 {
+.salon-card > :is(h3, h4) {
   margin: 0;
 }
 
-.salon-groups .salon-card .salon-links {
+.salon-card > .salon-links {
   margin-top: auto;
   padding-top: 16px;
-}
-
-.salon-groups .salon-card > img {
-  margin: 16px 0 0;
 }
 
 @supports (grid-template-rows: subgrid) {
@@ -128,14 +117,26 @@
     grid-template-rows: subgrid;
   }
 
-  .salon-group > .salon-card {
+  [data-region-directory] .salon-directory {
+    row-gap: 0;
+  }
+
+  .salon-card {
     display: grid;
-    grid-row: 2 / span 6;
     grid-template-rows: subgrid;
     align-items: start;
   }
 
-  .salon-groups .salon-card .salon-links {
+  .salon-group > .salon-card {
+    grid-row: 2 / span 6;
+  }
+
+  .salon-directory > .salon-card {
+    grid-row: span 6;
+    margin-bottom: 16px;
+  }
+
+  .salon-card > .salon-links {
     margin-top: 0;
   }
 }
