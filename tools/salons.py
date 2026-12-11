@@ -134,16 +134,17 @@ def render_directory(markup, route, salons):
     ordered = []
     for city in cities:
         members = groups[city]
-        label = escape(members[0]['city'])
-        grid = '\n'.join(card(salon, regional=regional) for salon in members)
-        if regional or len(members) > 1:
-            grid = '<div class="salon-directory">\n' + grid + '\n</div>'
-        if not regional:
+        if regional:
+            cards.extend(card(salon, regional=True) for salon in members)
+        else:
+            label = escape(members[0]['city'])
             heading = f'<a class="link link--black_border" href="/shops/moskva/">{label}</a>' if city == MOSCOW else label
-            group_class = 'salon-group salon-group--multiple' if len(members) > 1 else 'salon-group'
-            grid = (f'<section class="{group_class}" data-catalog-group="{escape(city)}" aria-labelledby="city-{escape(city)}">\n'
-                    f'<h3 id="city-{escape(city)}" class="text-h4">{heading}</h3>\n{grid}\n</section>')
-        cards.append(grid)
+            city_heading = f'<h3 id="city-{escape(city)}" class="text-h4">{heading}</h3>\n'
+            for index, salon in enumerate(members):
+                cards.append(
+                    f'<div class="salon-group" data-catalog-group="{escape(city)}">\n'
+                    f'{city_heading if index == 0 else ""}{card(salon, regional=False)}\n</div>'
+                )
         ordered.extend(members)
     organization = {'@type': 'Organization', '@id': ORIGIN + '/#organization',
                     'name': 'Giulia Novars', 'url': ORIGIN + '/', 'brand': {'@id': BRAND['@id']}}
@@ -159,9 +160,8 @@ def render_directory(markup, route, salons):
     options = '\n'.join(
         f'<option value="{escape(city)}">{escape(groups[city][0]["city"])}</option>' for city in cities
     )
-    directory = '\n'.join(cards)
-    if not regional:
-        directory = '<div class="salon-groups">\n' + directory + '\n</div>'
+    directory_class = 'salon-directory' if regional else 'salon-groups'
+    directory = f'<div class="{directory_class}">\n' + '\n'.join(cards) + '\n</div>'
     return (markup.replace('<!-- salon-directory -->', directory)
             .replace('<!-- salon-city-options -->', options)
             .replace('<!-- moscow-count -->', count_label(len(ordered)))

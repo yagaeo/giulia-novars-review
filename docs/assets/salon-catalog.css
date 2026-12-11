@@ -59,24 +59,16 @@
 }
 
 .salon-groups > .salon-group {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(32px, auto) 1fr;
 }
 
 .salon-group > h3 {
   margin: 0 0 12px;
 }
 
-.salon-group > .salon-directory {
-  margin-top: 0;
-}
-
 .salon-group > .salon-card {
-  flex: 1;
-}
-
-.salon-group--multiple {
-  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .salon-card {
@@ -130,28 +122,15 @@
 }
 
 @supports (grid-template-rows: subgrid) {
-  /* Cards share tracks for title, address, phones, hours, links and optional photo. */
-  .salon-groups > .salon-group:not(.salon-group--multiple) {
-    display: grid;
+  /* The first track holds the city heading; the six card tracks align across the row. */
+  .salon-groups > .salon-group {
     grid-row: span 7;
     grid-template-rows: subgrid;
   }
 
-  .salon-group--multiple .salon-directory {
-    row-gap: 0;
-  }
-
-  .salon-group--multiple .salon-card {
-    margin-bottom: 16px;
-  }
-
-  .salon-group--multiple {
-    margin-bottom: -16px;
-  }
-
-  .salon-groups .salon-card {
+  .salon-group > .salon-card {
     display: grid;
-    grid-row: span 6;
+    grid-row: 2 / span 6;
     grid-template-rows: subgrid;
     align-items: start;
   }
