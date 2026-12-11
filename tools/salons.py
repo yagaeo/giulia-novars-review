@@ -63,14 +63,16 @@ def card(salon, *, regional):
         actions.append(('Построить маршрут', directions_url(salon)))
     profiles = links(salon.get('profiles', {}).items()) if regional else ''
     profile_block = f'<div class="salon-links">{profiles}</div>' if profiles else ''
+    picture = photo(salon)
     return f'''<article class="salon-card" id="salon-{escape(salon['slug'])}">
-  {photo(salon)}
+  {picture if regional else ''}
   <{title_tag} class="text-h5">{escape(salon['name'])}</{title_tag}>
   <address>{escape(salon['address'])}</address>
-  <p>{phones(salon)}</p>
-  <p>{hours(salon)}</p>
+  <p class="salon-card-phones">{phones(salon)}</p>
+  <p class="salon-card-hours">{hours(salon)}</p>
   <div class="salon-links">{links(actions)}</div>
   {profile_block}
+  {'' if regional else picture}
 </article>'''
 
 
@@ -130,9 +132,9 @@ def render_directory(markup, route, salons):
     for city in cities:
         members = groups[city]
         label = escape(members[0]['city'])
-        grid = '<div class="salon-directory">\n' + '\n'.join(
-            card(salon, regional=regional) for salon in members
-        ) + '\n</div>'
+        grid = '\n'.join(card(salon, regional=regional) for salon in members)
+        if regional or len(members) > 1:
+            grid = '<div class="salon-directory">\n' + grid + '\n</div>'
         if not regional:
             heading = f'<a class="link link--black_border" href="/shops/moskva/">{label}</a>' if city == MOSCOW else label
             group_class = 'salon-group salon-group--multiple' if len(members) > 1 else 'salon-group'

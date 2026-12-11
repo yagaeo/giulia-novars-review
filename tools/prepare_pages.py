@@ -90,14 +90,19 @@ def render_pages(root):
         is_project_detail = route.startswith('/realizedprojects/proekt_')
         if is_project_catalog:
             content = content.replace('<!-- realizedprojects-catalog -->', render_catalog(projects), 1)
-        if is_project_catalog or is_project_detail:
-            asset_names = ('realizedprojects.css', 'preview.js') if is_project_catalog else ('realizedprojects.css',)
-            for name in asset_names:
-                asset = root / 'assets' / name
-                digest = sha256(asset.read_bytes()).hexdigest()[:12]
-                versioned = asset.with_name(f'{asset.stem}.{digest}{asset.suffix}')
-                shutil.copyfile(asset, versioned)
-                content = content.replace(f'/assets/{name}"', f'/assets/{versioned.name}"')
+        asset_names = ()
+        if is_project_catalog:
+            asset_names = ('realizedprojects.css', 'preview.js')
+        elif is_project_detail:
+            asset_names = ('realizedprojects.css',)
+        elif route in DIRECTORY_ROUTES or route == DOM_ROUTE:
+            asset_names = ('salon-catalog.css',)
+        for name in asset_names:
+            asset = root / 'assets' / name
+            digest = sha256(asset.read_bytes()).hexdigest()[:12]
+            versioned = asset.with_name(f'{asset.stem}.{digest}{asset.suffix}')
+            shutil.copyfile(asset, versioned)
+            content = content.replace(f'/assets/{name}"', f'/assets/{versioned.name}"')
         if is_project_detail:
             content = re.sub(r'<!-- related-projects: ([\d ]+) -->',
                              lambda match: render_related(projects, match[1].split()), content, count=1)

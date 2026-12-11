@@ -56,7 +56,23 @@
 
 .salon-groups {
   row-gap: 0;
-  align-items: start;
+}
+
+.salon-groups > .salon-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.salon-group > h3 {
+  margin: 0 0 12px;
+}
+
+.salon-group > .salon-directory {
+  margin-top: 0;
+}
+
+.salon-group > .salon-card {
+  flex: 1;
 }
 
 .salon-group--multiple {
@@ -93,6 +109,56 @@
 
 .salon-card .salon-links {
   margin-top: 16px;
+}
+
+.salon-groups .salon-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.salon-groups .salon-card > h4 {
+  margin: 0;
+}
+
+.salon-groups .salon-card .salon-links {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.salon-groups .salon-card > img {
+  margin: 16px 0 0;
+}
+
+@supports (grid-template-rows: subgrid) {
+  /* Cards share tracks for title, address, phones, hours, links and optional photo. */
+  .salon-groups > .salon-group:not(.salon-group--multiple) {
+    display: grid;
+    grid-row: span 7;
+    grid-template-rows: subgrid;
+  }
+
+  .salon-group--multiple .salon-directory {
+    row-gap: 0;
+  }
+
+  .salon-group--multiple .salon-card {
+    margin-bottom: 16px;
+  }
+
+  .salon-group--multiple {
+    margin-bottom: -16px;
+  }
+
+  .salon-groups .salon-card {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    align-items: start;
+  }
+
+  .salon-groups .salon-card .salon-links {
+    margin-top: 0;
+  }
 }
 
 .salon-details {
