@@ -176,7 +176,17 @@ def build(source, output, media_budget=420):
         for main in MAIN.finditer(text.get(output / route.strip('/') / 'index.html', ''))
         for url in ASSET_URL.finditer(main.group())
     }
-    urls = sorted(counts, key=lambda url: (url not in salon_media, -counts[url], url))
+    eager_project_image = re.compile(
+        r'<img\b(?=[^>]*\bloading="eager")(?=[^>]*\bclass="[^"]*\bproject-photo\b)[^>]*>'
+    )
+    project_media = {
+        url.group()
+        for path in files if page_route(output, path).startswith('/realizedprojects/proekt_')
+        for image in eager_project_image.finditer(text[path])
+        for url in ASSET_URL.finditer(image.group())
+    }
+    priority_media = salon_media | project_media
+    urls = sorted(counts, key=lambda url: (url not in priority_media, -counts[url], url))
     fonts = {url for url in urls if Path(urlsplit(url).path).suffix.lower() in FONT_SIGNATURES}
     assets = output / 'assets' / 'media'
     assets.mkdir(parents=True)
