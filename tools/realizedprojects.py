@@ -35,7 +35,7 @@ def render_filter(projects, frequencies, field, label, all_label):
     options = '\n'.join(
         f'<label class="project-filter-option"><input type="radio" name="project-filter-{field}" '
         f'value="{escape(value)}"{" checked" if not value else ""}><span>{escape(option)}</span></label>'
-        for value, option in [('', all_label), *((value, value) for value in values)]
+        for value, option in [('', all_label), *((value, 'Загородный дом' if field == 'object' and value == 'Дом' else value) for value in values)]
     )
     return f'''<details class="project-filter" data-project-filter="{field}">
         <summary>{label}</summary>
