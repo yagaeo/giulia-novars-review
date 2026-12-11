@@ -86,15 +86,19 @@ def render_pages(root):
             content = render_directory(content, route, salons)
         if route == DOM_ROUTE:
             content = render_dom(content, next(salon for salon in salons if salon['source'].endswith(DOM_ROUTE)))
-        if route == '/realizedprojects/':
+        is_project_catalog = route == '/realizedprojects/'
+        is_project_detail = route.startswith('/realizedprojects/proekt_')
+        if is_project_catalog:
             content = content.replace('<!-- realizedprojects-catalog -->', render_catalog(projects), 1)
-            for name in ('realizedprojects.css', 'preview.js'):
+        if is_project_catalog or is_project_detail:
+            asset_names = ('realizedprojects.css', 'preview.js') if is_project_catalog else ('realizedprojects.css',)
+            for name in asset_names:
                 asset = root / 'assets' / name
                 digest = sha256(asset.read_bytes()).hexdigest()[:12]
                 versioned = asset.with_name(f'{asset.stem}.{digest}{asset.suffix}')
                 shutil.copyfile(asset, versioned)
                 content = content.replace(f'/assets/{name}"', f'/assets/{versioned.name}"')
-        if route.startswith('/realizedprojects/proekt_'):
+        if is_project_detail:
             content = re.sub(r'<!-- related-projects: ([\d ]+) -->',
                              lambda match: render_related(projects, match[1].split()), content, count=1)
             if '<!-- project-request-salons -->' in content:
