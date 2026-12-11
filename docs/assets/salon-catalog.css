@@ -38,9 +38,11 @@
 }
 
 .salon-directory {
+  --salon-gap: 16px;
+  --salon-min-width: max(350px, calc((100% - 3 * var(--salon-gap)) / 4));
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--salon-min-width)), 1fr));
+  gap: var(--salon-gap);
   margin-top: 12px;
 }
 
@@ -93,7 +95,7 @@
     grid-template-rows: subgrid;
     align-items: start;
     grid-row: span 6;
-    margin-bottom: 16px;
+    margin-bottom: var(--salon-gap);
   }
 
   .salon-card > .salon-links {
