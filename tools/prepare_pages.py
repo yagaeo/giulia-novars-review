@@ -23,7 +23,7 @@ FRAGMENT = '<!-- preview-content -->'
 HOME_CONTACT = '<!-- preview-home-contact -->'
 CONTACT_PART = re.compile(r'<!-- preview-contact-part -->\s*(.*?)\s*<!-- /preview-contact-part -->', re.DOTALL)
 MAIN = re.compile(r'<main\b.*?</main>', re.DOTALL)
-LINK = re.compile(r'(\b(?:href|src|poster|data-project-link)=)(["\'])(.*?)\2', re.DOTALL)
+LINK = re.compile(r'(\b(?:href|src|poster|data-project-link|data-catalog-city-page)=)(["\'])(.*?)\2', re.DOTALL)
 TITLE = re.compile(r'<title>.*?</title>', re.DOTALL)
 BREADCRUMB = re.compile(
     r'<div class="bx-breadcrumb d-flex align-items-center" itemscope=.*?'
@@ -95,7 +95,9 @@ def render_pages(root):
             asset_names = ('realizedprojects.css', 'preview.js')
         elif is_project_detail:
             asset_names = ('realizedprojects.css',)
-        elif route in DIRECTORY_ROUTES or route == DOM_ROUTE:
+        elif route in DIRECTORY_ROUTES:
+            asset_names = ('salon-catalog.css', 'salon-catalog.js')
+        elif route == DOM_ROUTE:
             asset_names = ('salon-catalog.css',)
         for name in asset_names:
             asset = root / 'assets' / name

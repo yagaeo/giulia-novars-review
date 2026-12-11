@@ -9,7 +9,14 @@
     const mapUrl = new URL(mapLink.href);
     const pageUrl = new URL(location.href);
     const initialCity = pageUrl.searchParams.get('city');
-    if ([...filter.options].some(option => option.value === initialCity)) filter.value = initialCity;
+    filter.value = [...filter.options].some(option => option.value === initialCity) ? initialCity : '';
+
+    const cityPage = () => filter.selectedOptions[0]?.dataset.catalogCityPage;
+    const initialCityPage = cityPage();
+    if (initialCityPage) {
+      location.replace(new URL(initialCityPage, pageUrl));
+      return;
+    }
 
     function updateCity() {
       const city = filter.value;
@@ -23,7 +30,15 @@
     }
 
     filter.disabled = false;
-    filter.addEventListener('change', updateCity);
+    filter.addEventListener('change', () => {
+      const target = cityPage();
+      if (target) {
+        filter.value = pageUrl.searchParams.get('city') || '';
+        location.assign(new URL(target, pageUrl));
+        return;
+      }
+      updateCity();
+    });
     updateCity();
     return;
   }

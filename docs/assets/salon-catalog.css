@@ -22,13 +22,8 @@
 }
 
 .salon-city-field {
-  display: grid;
   width: min(100%, 383px);
-  gap: 6px;
   margin: 0;
-}
-
-.salon-city-field select {
   min-height: 38px;
   border: 1px solid #e1e1e1;
   border-radius: 12px;

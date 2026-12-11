@@ -125,14 +125,16 @@ def render_directory(markup, route, salons):
     cities = sorted(groups, key=lambda city: groups[city][0]['city'].casefold())
     cards = []
     ordered = []
+    options = []
     for city in cities:
         members = groups[city]
         if regional:
             cards.extend(card(salon, regional=True) for salon in members)
         else:
             label = escape(members[0]['city'])
-            heading = f'<a class="link link--black_border" href="/shops/moskva/">{label}</a>' if city == MOSCOW else label
-            city_heading = f'<h3 id="city-{escape(city)}" class="text-h4">{heading}</h3>\n'
+            city_heading = f'<h3 id="city-{escape(city)}" class="text-h4">{label}</h3>\n'
+            page = ' data-catalog-city-page="/shops/moskva/"' if city == MOSCOW else ''
+            options.append(f'<option value="{escape(city)}"{page}>{label}</option>')
             for index, salon in enumerate(members):
                 cards.append(
                     f'<div class="salon-group" data-catalog-group="{escape(city)}">\n'
@@ -150,13 +152,10 @@ def render_directory(markup, route, salons):
             for position, salon in enumerate(ordered, 1)
         ],
     }
-    options = '\n'.join(
-        f'<option value="{escape(city)}">{escape(groups[city][0]["city"])}</option>' for city in cities
-    )
     directory_class = 'salon-directory' if regional else 'salon-groups'
     directory = f'<div class="{directory_class}">\n' + '\n'.join(cards) + '\n</div>'
     return (markup.replace('<!-- salon-directory -->', directory)
-            .replace('<!-- salon-city-options -->', options)
+            .replace('<!-- salon-city-options -->', '\n'.join(options))
             .replace('<!-- moscow-count -->', count_label(len(ordered)))
             .replace('</main>', json_ld(organization, item_list, *(schema(salon, route) for salon in ordered))
                      + '\n</main>', 1))

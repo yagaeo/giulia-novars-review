@@ -11,19 +11,15 @@
   <section class="container-xl mb-75 mb-lg-120" aria-labelledby="salon-list">
     <h2 class="text-h3" id="salon-list">Адреса салонов</h2>
     <div class="salon-toolbar">
-      <label class="salon-city-field">
-        <span>Город</span>
-        <select data-catalog-city disabled>
-          <option value="">Все города</option>
-          <!-- salon-city-options -->
-        </select>
-      </label>
+      <select class="salon-city-field" aria-label="Город" data-catalog-city disabled>
+        <option value="">Все города</option>
+        <!-- salon-city-options -->
+      </select>
       <nav class="salon-links" aria-label="Вид каталога">
         <a href="#salon-list" class="btn btn--black btn--sm" aria-current="true">Списком</a>
         <a href="/map/" class="btn btn--grey btn--sm" data-catalog-map-link>На карте</a>
       </nav>
     </div>
-    <p><a class="link link--black_border" href="/shops/moskva/">Салоны в Москве</a></p>
     <!-- salon-directory -->
   </section>
   <section class="container-xl my-75 my-lg-120 salon-faq" aria-labelledby="salon-faq">
