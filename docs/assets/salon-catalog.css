@@ -37,33 +37,11 @@
   list-style: none;
 }
 
-.salon-group {
-  margin-top: 26px;
-}
-
-.salon-directory,
-.salon-groups {
+.salon-directory {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
   margin-top: 12px;
-}
-
-.salon-groups {
-  row-gap: 0;
-}
-
-.salon-groups > .salon-group {
-  display: grid;
-  grid-template-rows: minmax(32px, auto) 1fr;
-}
-
-.salon-group > h3 {
-  margin: 0 0 12px;
-}
-
-.salon-group > .salon-card {
-  grid-row: 2;
 }
 
 .salon-card {
@@ -96,7 +74,7 @@
   margin-bottom: 8px;
 }
 
-.salon-card > :is(h3, h4) {
+.salon-card > h3 {
   margin: 0;
 }
 
@@ -106,27 +84,14 @@
 }
 
 @supports (grid-template-rows: subgrid) {
-  /* The first track holds the city heading; the six card tracks align across the row. */
-  .salon-groups > .salon-group {
-    grid-row: span 7;
-    grid-template-rows: subgrid;
-  }
-
-  [data-region-directory] .salon-directory {
+  .salon-directory {
     row-gap: 0;
   }
 
-  .salon-card {
+  .salon-directory > .salon-card {
     display: grid;
     grid-template-rows: subgrid;
     align-items: start;
-  }
-
-  .salon-group > .salon-card {
-    grid-row: 2 / span 6;
-  }
-
-  .salon-directory > .salon-card {
     grid-row: span 6;
     margin-bottom: 16px;
   }

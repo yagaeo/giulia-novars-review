@@ -57,12 +57,11 @@ def photo(salon, *, eager=False):
     )
 
 
-def card(salon, *, regional):
-    title_tag = 'h3' if regional else 'h4'
+def card(salon):
     title = links([(salon['name'], salon['source'])])
     map_link = links([('Показать на карте', map_url(salon))])
-    return f'''<article class="salon-card" id="salon-{escape(salon['slug'])}">
-  <{title_tag} class="text-h5">{title}</{title_tag}>
+    return f'''<article class="salon-card" id="salon-{escape(salon['slug'])}" data-catalog-city-code="{escape(salon['cityCode'])}">
+  <h3 class="text-h5">{title}</h3>
   <address>{escape(salon['address'])}</address>
   <p class="salon-card-phones">{phones(salon)}</p>
   <p class="salon-card-hours">{hours(salon)}</p>
@@ -123,23 +122,14 @@ def render_directory(markup, route, salons):
         if not regional or salon['cityCode'] == MOSCOW:
             groups[salon['cityCode']].append(salon)
     cities = sorted(groups, key=lambda city: groups[city][0]['city'].casefold())
-    cards = []
     ordered = []
     options = []
     for city in cities:
         members = groups[city]
-        if regional:
-            cards.extend(card(salon, regional=True) for salon in members)
-        else:
+        if not regional:
             label = escape(members[0]['city'])
-            city_heading = f'<h3 id="city-{escape(city)}" class="text-h4">{label}</h3>\n'
             page = ' data-catalog-city-page="/shops/moskva/"' if city == MOSCOW else ''
             options.append(f'<option value="{escape(city)}"{page}>{label}</option>')
-            for index, salon in enumerate(members):
-                cards.append(
-                    f'<div class="salon-group" data-catalog-group="{escape(city)}">\n'
-                    f'{city_heading if index == 0 else ""}{card(salon, regional=False)}\n</div>'
-                )
         ordered.extend(members)
     organization = {'@type': 'Organization', '@id': ORIGIN + '/#organization',
                     'name': 'Giulia Novars', 'url': ORIGIN + '/', 'brand': {'@id': BRAND['@id']}}
@@ -152,8 +142,7 @@ def render_directory(markup, route, salons):
             for position, salon in enumerate(ordered, 1)
         ],
     }
-    directory_class = 'salon-directory' if regional else 'salon-groups'
-    directory = f'<div class="{directory_class}">\n' + '\n'.join(cards) + '\n</div>'
+    directory = '<div class="salon-directory">\n' + '\n'.join(map(card, ordered)) + '\n</div>'
     return (markup.replace('<!-- salon-directory -->', directory)
             .replace('<!-- salon-city-options -->', '\n'.join(options))
             .replace('<!-- moscow-count -->', count_label(len(ordered)))

@@ -4,7 +4,7 @@
 
   const filter = catalog.querySelector('[data-catalog-city]');
   if (filter) {
-    const groups = [...catalog.querySelectorAll('[data-catalog-group]')];
+    const cards = catalog.querySelectorAll('[data-catalog-city-code]');
     const mapLink = catalog.querySelector('[data-catalog-map-link]');
     const mapUrl = new URL(mapLink.href);
     const pageUrl = new URL(location.href);
@@ -20,7 +20,7 @@
 
     function updateCity() {
       const city = filter.value;
-      for (const group of groups) group.hidden = Boolean(city && group.dataset.catalogGroup !== city);
+      for (const card of cards) card.hidden = Boolean(city && card.dataset.catalogCityCode !== city);
       for (const url of [pageUrl, mapUrl]) {
         if (city) url.searchParams.set('city', city);
         else url.searchParams.delete('city');
