@@ -3,6 +3,7 @@
 from collections import defaultdict
 from html import escape
 import json
+from posixpath import relpath
 import re
 from urllib.parse import urlencode
 
@@ -49,8 +50,9 @@ def photo(salon, *, eager=False):
     if 'photo' not in salon:
         return ''
     loading = 'eager' if eager else 'lazy'
+    alt = salon.get('photoAlt', f'{salon["name"]}. Фото салона')
     return (
-        f'<img src="{escape(salon["photo"])}" alt="{escape(salon["name"])}. Фото салона" '
+        f'<img src="{escape(salon["photo"])}" alt="{escape(alt)}" '
         f'loading="{loading}" decoding="async">'
     )
 
@@ -80,7 +82,7 @@ def store_id(salon):
     return salon['source'] + '#salon'
 
 
-def schema(salon):
+def schema(salon, route):
     latitude, longitude = salon['coordinates']
     store = {
         '@type': 'FurnitureStore',
@@ -98,7 +100,8 @@ def schema(salon):
         'brand': BRAND,
     }
     if 'photo' in salon:
-        store['image'] = salon['photo']
+        image = salon['photo']
+        store['image'] = relpath(image, route) if image.startswith('/assets/') else image
     return store
 
 
@@ -162,7 +165,8 @@ def render_directory(markup, route, salons):
     return (markup.replace('<!-- salon-directory -->', directory)
             .replace('<!-- salon-city-options -->', options)
             .replace('<!-- moscow-count -->', count_label(len(ordered)))
-            .replace('</main>', json_ld(organization, item_list, *map(schema, ordered)) + '\n</main>', 1))
+            .replace('</main>', json_ld(organization, item_list, *(schema(salon, route) for salon in ordered))
+                     + '\n</main>', 1))
 
 
 def render_dom(markup, salon):
@@ -184,7 +188,7 @@ def render_dom(markup, salon):
   <div class="salon-links mt-15">{links(website_links)}</div>
   <div class="mt-15"><a href="#consultation" class="btn btn--black btn--sm">Записаться на консультацию</a></div>
 </div>'''
-    entity = schema(salon)
+    entity = schema(salon, DOM_ROUTE)
     entity['email'] = email
     entity['sameAs'] = [dealer, *profiles.values()]
     if match := re.fullmatch(r'ежедневно:\s*(\d{2}:\d{2})-(\d{2}:\d{2})', salon['hours'][0]):

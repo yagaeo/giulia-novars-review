@@ -48,7 +48,10 @@
       "mebel@arthouseamur.ru"
     ],
     "websites": [],
-    "source": "https://giulianovars.ru/shops/salon/blagoveshchensk/"
+    "source": "https://giulianovars.ru/shops/salon/blagoveshchensk/",
+    "photo": "/assets/salon-photos/blagoveshchensk.jpg",
+    "photoSource": "https://avatars.mds.yandex.net/get-altay/4719974/2a00000179329e86039493369514c02c8188/XXXL",
+    "photoAlt": "Вход в салон Giulia Novars на Пионерской улице в Благовещенске"
   },
   {
     "id": "520",
@@ -290,29 +293,6 @@
     "photo": "https://giulianovars.ru/upload/iblock/48d/64o479mea2dk2s1ju11naip8k441dfnv.jpg"
   },
   {
-    "id": "528",
-    "slug": "kirovo-chepetsk",
-    "city": "Кирово-Чепецк",
-    "cityCode": "kirovo-chepeck",
-    "name": "“Giulia Novars”, Кирово-Чепецк",
-    "address": "Кирово-Чепецк, просп. Россия, 13",
-    "coordinates": [
-      58.550958,
-      50.045166
-    ],
-    "phones": [
-      "+7(912) 719-26-17"
-    ],
-    "hours": [
-      "САЛОН ЗАКРЫТ"
-    ],
-    "emails": [
-      "fofanov_v_a@resursm.ru"
-    ],
-    "websites": [],
-    "source": "https://giulianovars.ru/shops/salon/kirovo-chepetsk/"
-  },
-  {
     "id": "1248",
     "slug": "krasnodar",
     "city": "Краснодар",
@@ -417,7 +397,10 @@
       "mebel_home@happycentr.ru"
     ],
     "websites": [],
-    "source": "https://giulianovars.ru/shops/salon/magnitogorsk/"
+    "source": "https://giulianovars.ru/shops/salon/magnitogorsk/",
+    "photo": "/assets/salon-photos/magnitogorsk.jpg",
+    "photoSource": "https://avatars.mds.yandex.net/get-altay/2056672/2a0000016c67261ce68d4c85dc927b3c5b88/XXXL",
+    "photoAlt": "Кухня с деревянным островом в салоне Giulia Novars в Магнитогорске"
   },
   {
     "id": "1083",
@@ -1243,6 +1226,9 @@
     "websites": [
       "rinali.ru"
     ],
-    "source": "https://giulianovars.ru/shops/salon/yaroslavl/"
+    "source": "https://giulianovars.ru/shops/salon/yaroslavl/",
+    "photo": "/assets/salon-photos/yaroslavl.jpg",
+    "photoSource": "https://avatars.mds.yandex.net/get-altay/19547455/2a0000019dc45504f1d9968de7ba8fb650ca/XXXL",
+    "photoAlt": "Мебель в выставочном зале студии Rinali в Ярославле"
   }
 ]
