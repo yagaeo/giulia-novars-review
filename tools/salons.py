@@ -59,8 +59,10 @@ def photo(salon, *, eager=False):
 
 def card(salon, *, regional):
     title_tag = 'h3' if regional else 'h4'
+    detail_url = salon['source']
+    title = links([(salon['name'], detail_url)])
     marker = map_url(salon)
-    actions = [('Подробнее о салоне', salon['source']), ('Показать на карте', marker)]
+    actions = [('Подробнее о салоне', detail_url), ('Показать на карте', marker)]
     if regional:
         actions.append(('Построить маршрут', directions_url(salon)))
     profiles = links(salon.get('profiles', {}).items()) if regional else ''
@@ -68,7 +70,7 @@ def card(salon, *, regional):
     picture = photo(salon)
     return f'''<article class="salon-card" id="salon-{escape(salon['slug'])}">
   {picture if regional else ''}
-  <{title_tag} class="text-h5">{escape(salon['name'])}</{title_tag}>
+  <{title_tag} class="text-h5">{title}</{title_tag}>
   <address>{escape(salon['address'])}</address>
   <p class="salon-card-phones">{phones(salon)}</p>
   <p class="salon-card-hours">{hours(salon)}</p>
