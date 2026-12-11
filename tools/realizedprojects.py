@@ -89,7 +89,7 @@ def render_card(project):
     products = escape(', '.join(project['products'].lower().split('|')))
     products = products[:1].upper() + products[1:]
     gallery = render_gallery(project, 'eager' if int(project['order']) < 4 else 'lazy')
-    return f'''    <article class="mb-25 mb-lg-75 col-lg-3 project-card" {data}>
+    return f'''    <article class="mb-25 mb-lg-75 col-lg-4 project-card" {data}>
         {gallery}
         <div class="project-card-copy">
             <p class="project-card-number">Проект {project_id}{city}</p>
