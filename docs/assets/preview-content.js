@@ -213,4 +213,19 @@
       if (consent && submit) submit.disabled = !consent.checked;
     });
   }
+
+  const projectSalons = main.querySelector('#project-request-salons');
+  if (projectSalons) {
+    const form = projectSalons.closest('section').querySelector('form[data-demo]');
+    const city = form.querySelector('[data-project-request-city]');
+    const salon = form.querySelector('[data-project-request-salon]');
+    const choices = JSON.parse(projectSalons.textContent);
+    city.addEventListener('change', () => {
+      const options = choices.filter(choice => choice.city === city.value);
+      salon.replaceChildren(new Option('Выберите салон', ''), ...options.map(choice =>
+        new Option(choice.name, choice.id)
+      ));
+      salon.disabled = !options.length;
+    });
+  }
 })();

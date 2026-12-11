@@ -97,6 +97,11 @@ def render_pages(root):
         if route.startswith('/realizedprojects/proekt_'):
             content = re.sub(r'<!-- related-projects: ([\d ]+) -->',
                              lambda match: render_related(projects, match[1].split()), content, count=1)
+            if '<!-- project-request-salons -->' in content:
+                options = [{'city': salon['city'], 'name': salon['name'], 'id': salon['id']}
+                           for salon in salons]
+                data = json.dumps(options, ensure_ascii=False).replace('<', '\\u003c')
+                content = content.replace('<!-- project-request-salons -->', data, 1)
         if HOME_CONTACT in content:
             parts = CONTACT_PART.findall(home)
             if len(parts) != 2:
