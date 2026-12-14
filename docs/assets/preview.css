@@ -201,44 +201,6 @@ main .intro-video img[src$="/play.svg"] { display: none; }
   border-top: 1px solid #e1e1e1;
 }
 
-.faq-question {
-  border-top: 1px solid #e1e1e1;
-}
-
-.faq-question:last-child {
-  border-bottom: 1px solid #e1e1e1;
-}
-
-.faq-question summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding-block: 17px;
-  list-style: none;
-  cursor: pointer;
-}
-
-.faq-question summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-question summary::after {
-  content: "+";
-  flex: 0 0 20px;
-  font-size: 22px;
-  line-height: 1;
-  text-align: center;
-}
-
-.faq-question[open] summary::after {
-  content: "−";
-}
-
-.faq-answer {
-  padding: 0 22px 18px 0;
-}
-
 @media (max-width: 1023px) {
   .preview-landing .landing-hero {
     min-height: clamp(480px, 77svh, 690px);

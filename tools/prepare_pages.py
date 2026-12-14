@@ -99,6 +99,8 @@ def render_pages(root):
             asset_names = ('salon-catalog.css', 'salon-catalog.js')
         elif route == DOM_ROUTE:
             asset_names = ('salon-catalog.css',)
+        if '/assets/faq.css"' in content:
+            asset_names += ('faq.css',)
         for name in asset_names:
             asset = root / 'assets' / name
             digest = sha256(asset.read_bytes()).hexdigest()[:12]
