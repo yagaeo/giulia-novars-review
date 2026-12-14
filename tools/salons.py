@@ -36,8 +36,8 @@ def links(entries):
     )
 
 
-def phones(salon):
-    return '<br>'.join(
+def phones(salon, *, separator='<br>'):
+    return separator.join(
         f'<a href="tel:{telephone(phone)}">{escape(phone)}</a>' for phone in salon['phones']
     )
 
@@ -60,10 +60,14 @@ def photo(salon, *, eager=False):
 def card(salon):
     title = links([(salon['name'], salon['source'])])
     map_link = links([('Показать на карте', map_url(salon))])
+    email_links = ' '.join(
+        f'<a class="salon-card-email" href="mailto:{escape(email)}">{escape(email)}</a>'
+        for email in salon.get('emails', [])
+    )
     return f'''<article class="salon-card" id="salon-{escape(salon['slug'])}" data-catalog-city-code="{escape(salon['cityCode'])}">
   <h3 class="text-h5">{title}</h3>
   <address>{escape(salon['address'])}</address>
-  <p class="salon-card-phones">{phones(salon)}</p>
+  <p class="salon-card-contacts">{phones(salon, separator=" ")} {email_links}</p>
   <p class="salon-card-hours">{hours(salon)}</p>
   <div class="salon-links">{map_link}</div>
   {photo(salon)}

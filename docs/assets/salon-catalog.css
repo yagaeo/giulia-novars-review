@@ -145,8 +145,7 @@
   font-style: normal;
 }
 
-.salon-card p,
-.salon-card address {
+.salon-card > :is(address, .salon-card-hours) {
   margin-bottom: 8px;
 }
 
@@ -154,9 +153,29 @@
   margin: 0;
 }
 
+.salon-card-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  margin-bottom: 4px;
+  line-height: 20px;
+}
+
+.salon-card-contacts a[href^="tel:"] {
+  white-space: nowrap;
+}
+
+.salon-card-email {
+  min-width: 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
 .salon-card > .salon-links {
   margin-top: auto;
-  padding-top: 16px;
 }
 
 @supports (grid-template-rows: subgrid) {
