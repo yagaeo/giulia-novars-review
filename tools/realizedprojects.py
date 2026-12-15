@@ -24,12 +24,45 @@ def normalize_object(value):
     return 'Дом' if value == 'Загородный дом' else value
 
 
+# Match the product links in the header, including categories with no examples.
+PRODUCT_CATEGORIES = (
+    'Современные кухни', 'Классические кухни', 'Кухня Outdoor',
+    'Гардеробы', 'Гостиные', 'Стеновые панели', 'Двери',
+)
+PRODUCT_ALIASES = {
+    'Гардеробные': 'Гардеробы',
+    'Гостиная': 'Гостиные',
+    'Межкомнатные двери': 'Двери',
+}
+KITCHEN_MODELS = {
+    'Современные кухни': {
+        'Nika', 'Ceramic', 'Maria', 'Asher', 'Ritz', 'Kant', 'Industrial', 'Loft',
+        'Synthesis', 'Vitrum', 'L01', 'Maria Lucido', 'Maria Vega', 'Brio 2', 'Brio',
+    },
+    'Классические кухни': {'Petra', 'Nicole', 'Anna', 'Elisaveta', 'Elisaveta light'},
+    'Кухня Outdoor': {'Outdoor', 'Кухня Outdoor'},
+}
+
+
+def product_categories(project):
+    """Keep the original item list for captions, classify only the filter data."""
+    categories = {PRODUCT_ALIASES.get(item, item) for item in project['products'].split('|')}
+    if 'Кухня' in categories:
+        # Interior style can differ from the kitchen collection (project 289).
+        models = set(project['models'].split('|'))
+        categories.update(name for name, group in KITCHEN_MODELS.items() if models & group)
+    return '|'.join(category for category in PRODUCT_CATEGORIES if category in categories)
+
+
 def render_filter(projects, frequencies, field, label, all_label):
-    counts = Counter(value for project in projects for value in set(project[field].split('|')) if value)
-    values = sorted(counts, key=lambda value: (
-        -max(counts[value], frequencies.get(field, {}).get(value, 0)),
-        value.casefold(),
-    ))
+    if field == 'products':
+        values = PRODUCT_CATEGORIES
+    else:
+        counts = Counter(value for project in projects for value in set(project[field].split('|')) if value)
+        values = sorted(counts, key=lambda value: (
+            -max(counts[value], frequencies.get(field, {}).get(value, 0)),
+            value.casefold(),
+        ))
     if not values:
         return ''
     options = '\n'.join(
@@ -81,7 +114,8 @@ def render_card(project):
     project_id = escape(project['id'])
     title = escape(project['title'])
     url = escape(project['source_url'])
-    data = ' '.join(f'data-project-{field}="{escape(project[field])}"'
+    filter_data = {**project, 'products': product_categories(project)}
+    data = ' '.join(f'data-project-{field}="{escape(filter_data[field])}"'
                     for field in ('id', 'date', 'order', 'city', 'products', 'complex',
                                   'object', 'style', 'materials', 'models'))
     city = ' · ' + escape(project['city']) if project['city'] else ''
