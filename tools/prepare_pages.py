@@ -171,61 +171,10 @@ def collect(url, folder, deadline=None):
     temp.unlink(missing_ok=True)
     return url, None
 
-def check_manufacture_blocks(output):
-    import time, urllib.request
-    logfile = open('/tmp/manufacture-chromedriver.log','w+')
-    proc = subprocess.Popen(['chromedriver','--port=9515'], stdout=logfile, stderr=logfile)
-    try:
-        for i in range(25):
-            try:
-                with urllib.request.urlopen('http://127.0.0.1:9515/status',timeout=2) as res:
-                    if json.load(res)['value']['ready']: break
-            except Exception:
-                if proc.poll() is not None: break
-                time.sleep(1)
-        else:
-            raise RuntimeError('Chromedriver readiness timeout')
-        if proc.poll() is not None:
-            logfile.seek(0)
-            raise RuntimeError('Chromedriver exited: '+logfile.read()[-2000:])
-        def post(path, data):
-            req = urllib.request.Request('http://127.0.0.1:9515/session'+path, json.dumps(data).encode(),{'Content-Type':'application/json'})
-            with urllib.request.urlopen(req,timeout=30) as res:
-                return json.load(res)['value']
-        sid = '/'+post('',{'capabilities':{'alwaysMatch':{'pageLoadStrategy':'none','goog:chromeOptions':{'args':['--headless=new','--window-size=1440,1000','--disable-dev-shm-usage']}}}})['sessionId']
-        post(sid+'/url',{'url':'https://giulianovars.ru/manufacture/'})
-        def run(js):
-            return post(sid+'/execute/sync',{'script':js,'args':[]})
-        time.sleep(5)
-        last = None
-        stable = 0
-        for step in range(45):
-            state = run("""const blocks=[...document.querySelectorAll('main .page-block')];let el=blocks.at(-1); if(el)el.scrollIntoView({block:'end'});window.scrollBy(0,400);return [blocks.length,document.title,document.body?.scrollHeight]""")
-            print('Manufacture scroll',state,flush=True)
-            stable = stable+1 if last==state else 0
-            last = state
-            if stable>=7 and state[0]>2: break
-            if stable>=12: break
-            time.sleep(1.7)
-            run('window.scrollTo(0,document.body.scrollHeight)')
-            time.sleep(.5)
-        rows = run("""return [...document.querySelectorAll('main .page-block')].map(b=>({title:b.querySelector('h3')?.innerText,text:b.innerText,order:b.querySelector('.row')?.className,images:[...b.querySelectorAll('img,video,source')].map(e=>[e.tagName,e.src,e.poster]),links:[...b.querySelectorAll('a')].map(e=>[e.innerText,e.href]),html:b.outerHTML}))""")
-        main = run("""return {title:document.title,headers:[...document.querySelectorAll('main h1,main h2,main h3,main .text-h1,main .text-h3')].map(x=>x.innerText),child:[...document.querySelector('main').children].map(x=>[x.tagName,x.id,x.className]),text:document.querySelector('main').innerText,static:document.querySelector('#static_page')?.outerHTML}""")
-        for item in rows: print('MAN_ROW',json.dumps({k:v for k,v in item.items() if k!='html'},ensure_ascii=False),flush=True)
-        (output/'manufacture'/'blocks.json').write_text(json.dumps({'rows':rows,'main':main},ensure_ascii=False),encoding='utf-8')
-    finally:
-        proc.terminate()
-        logfile.close()
-
 def build(source, output, media_budget=420):
     if output.exists():
         raise SystemExit(f'Output already exists: {output}')
     shutil.copytree(source, output)
-    if os.environ.get('GITHUB_ACTIONS'):
-        try:
-            check_manufacture_blocks(output)
-        except Exception as error:
-            print('Manufacturing page check:',error)
     render_pages(output)
     files = sorted(path for path in output.rglob('*') if path.suffix in {'.html', '.css'})
     text = {path: path.read_text(encoding='utf-8') for path in files}
