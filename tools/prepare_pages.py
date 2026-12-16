@@ -171,10 +171,48 @@ def collect(url, folder, deadline=None):
     temp.unlink(missing_ok=True)
     return url, None
 
+def check_about_blocks(output):
+    """One-off check of the public, scroll-loaded company page before migrating it."""
+    import json, time, urllib.request
+    proc = subprocess.Popen(['chromedriver','--port=9515'], stdout=subprocess.DEVNULL)
+    try:
+        time.sleep(1)
+        def post(path, data):
+            req = urllib.request.Request('http://127.0.0.1:9515/session'+path, json.dumps(data).encode(),{'Content-Type':'application/json'})
+            with urllib.request.urlopen(req,timeout=25) as res:
+                return json.load(res)['value']
+        sid = '/'+post('',{'capabilities':{'alwaysMatch':{'pageLoadStrategy':'none','goog:chromeOptions':{'args':['--headless=new','--window-size=1440,1000','--disable-dev-shm-usage']}}}})['sessionId']
+        post(sid+'/url',{'url':'https://giulianovars.ru/about/'})
+        def run(js):
+            return post(sid+'/execute/sync',{'script':js,'args':[]})
+        time.sleep(5)
+        last = -1
+        stable = 0
+        for step in range(35):
+            state = run("""const blocks=[...document.querySelectorAll('main .page-block')];let el=blocks.at(-1); if(el)el.scrollIntoView({block:'end'});window.scrollBy(0,340);return [blocks.length,document.title,document.body?.scrollHeight]""")
+            print('About scroll',state,flush=True)
+            stable = stable+1 if last==state[0] else 0
+            last = state[0]
+            if stable>=5 and last>2: break
+            if stable>=8: break
+            time.sleep(1.7)
+            run('window.scrollTo(0,document.body.scrollHeight)')
+            time.sleep(.5)
+        rows = run("""return [...document.querySelectorAll('main .page-block')].map(b=>({title:b.querySelector('h3')?.innerText,text:b.innerText,order:b.querySelector('.row')?.className,images:[...b.querySelectorAll('img,video,source')].map(e=>[e.tagName,e.src,e.poster]),links:[...b.querySelectorAll('a')].map(e=>[e.innerText,e.href])}))""")
+        for item in rows: print('ABOUT_ROW',json.dumps(item,ensure_ascii=False))
+        (output/'about'/'blocks.json').write_text(json.dumps(rows,ensure_ascii=False),encoding='utf-8')
+    finally:
+        proc.terminate()
+
 def build(source, output, media_budget=420):
     if output.exists():
         raise SystemExit(f'Output already exists: {output}')
     shutil.copytree(source, output)
+    if os.environ.get('GITHUB_ACTIONS'):
+        try:
+            check_about_blocks(output)
+        except Exception as error:
+            print('Company page check:',error)
     render_pages(output)
     files = sorted(path for path in output.rglob('*') if path.suffix in {'.html', '.css'})
     text = {path: path.read_text(encoding='utf-8') for path in files}
