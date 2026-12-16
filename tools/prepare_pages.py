@@ -173,9 +173,21 @@ def collect(url, folder, deadline=None):
 
 def check_manufacture_blocks(output):
     import time, urllib.request
-    proc = subprocess.Popen(['chromedriver','--port=9515'], stdout=subprocess.DEVNULL)
+    logfile = open('/tmp/manufacture-chromedriver.log','w+')
+    proc = subprocess.Popen(['chromedriver','--port=9515'], stdout=logfile, stderr=logfile)
     try:
-        time.sleep(1)
+        for i in range(25):
+            try:
+                with urllib.request.urlopen('http://127.0.0.1:9515/status',timeout=2) as res:
+                    if json.load(res)['value']['ready']: break
+            except Exception:
+                if proc.poll() is not None: break
+                time.sleep(1)
+        else:
+            raise RuntimeError('Chromedriver readiness timeout')
+        if proc.poll() is not None:
+            logfile.seek(0)
+            raise RuntimeError('Chromedriver exited: '+logfile.read()[-2000:])
         def post(path, data):
             req = urllib.request.Request('http://127.0.0.1:9515/session'+path, json.dumps(data).encode(),{'Content-Type':'application/json'})
             with urllib.request.urlopen(req,timeout=30) as res:
@@ -203,6 +215,7 @@ def check_manufacture_blocks(output):
         (output/'manufacture'/'blocks.json').write_text(json.dumps({'rows':rows,'main':main},ensure_ascii=False),encoding='utf-8')
     finally:
         proc.terminate()
+        logfile.close()
 
 def build(source, output, media_budget=420):
     if output.exists():
