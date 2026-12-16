@@ -24,7 +24,7 @@ def normalize_object(value):
     return 'Дом' if value == 'Загородный дом' else value
 
 
-# Match the product links in the header, including categories with no examples.
+# Keep the header order for product categories represented in the portfolio.
 PRODUCT_CATEGORIES = (
     'Современные кухни', 'Классические кухни', 'Кухня Outdoor',
     'Гардеробы', 'Гостиные', 'Стеновые панели', 'Двери',
@@ -54,11 +54,16 @@ def product_categories(project):
     return '|'.join(category for category in PRODUCT_CATEGORIES if category in categories)
 
 
+def filter_value(project, field):
+    return product_categories(project) if field == 'products' else project[field]
+
+
 def render_filter(projects, frequencies, field, label, all_label):
+    counts = Counter(value for project in projects
+                     for value in set(filter_value(project, field).split('|')) if value)
     if field == 'products':
-        values = PRODUCT_CATEGORIES
+        values = [category for category in PRODUCT_CATEGORIES if category in counts]
     else:
-        counts = Counter(value for project in projects for value in set(project[field].split('|')) if value)
         values = sorted(counts, key=lambda value: (
             -max(counts[value], frequencies.get(field, {}).get(value, 0)),
             value.casefold(),
@@ -114,8 +119,7 @@ def render_card(project):
     project_id = escape(project['id'])
     title = escape(project['title'])
     url = escape(project['source_url'])
-    filter_data = {**project, 'products': product_categories(project)}
-    data = ' '.join(f'data-project-{field}="{escape(filter_data[field])}"'
+    data = ' '.join(f'data-project-{field}="{escape(filter_value(project, field))}"'
                     for field in ('id', 'date', 'order', 'city', 'products', 'complex',
                                   'object', 'style', 'materials', 'models'))
     city = ' · ' + escape(project['city']) if project['city'] else ''
